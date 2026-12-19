@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Charging Bench Game v8.20</title>
+<title>Charging Bench Game v8.21</title>
 <meta name="claude:search" content="A refrigerant charging simulator for HVAC students. Put stubby gauges on an R-410A or R-454B split air conditioner, tap the pipes and air for temperatures, read superheat or subcooling, and add or recover refrigerant to the manufacturer target. Drawn as a yard and indoor air handler with live analog gauges, a cylinder on a scale and a scored debrief.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -259,11 +259,19 @@ details.items summary{cursor:pointer;font-weight:600;margin-top:12px}
 #chartc button[data-pt].on{background:#0076B6;color:#fff;border-color:#0076B6}
 .pathdone{background:#e8f4ea;border:2px solid var(--ok);border-radius:8px;padding:8px 10px;margin:6px 0}
 #spd{min-width:84px;text-align:center}
+/* v8.21: bench motion and the data plate */
+#anim .spin,#anim .spinf{transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){#anim .spinf{animation:sp .24s linear infinite}#anim .rise{animation:rise 1.4s ease-out infinite}@keyframes rise{0%{transform:translateY(6px);opacity:0}25%{opacity:.85}100%{transform:translateY(-46px);opacity:0}}#anim .flowd{animation:fld .8s linear infinite}@keyframes fld{to{stroke-dashoffset:20}}}
+#tagcard{width:min(700px,96vw)}#tagcard p{font-size:17px;line-height:1.45}
+.plate.np{background:linear-gradient(135deg,#f1f3f4,#c3c9cc 48%,#dde1e3 52%,#aab1b5);color:#15191b;border:2px solid #6f777b;border-radius:8px;padding:0;font-size:18px;position:relative;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
+.plate.np .nph{background:#15191b;color:#f4f4f0;padding:8px 14px;font-weight:700;letter-spacing:.06em;font-size:18px;border-radius:6px 6px 0 0}
+.plate.np table{margin:6px 0 10px}.plate.np td{padding:7px 14px;border-bottom:1px solid rgba(0,0,0,.22);color:#15191b}.plate.np td:first-child{font-size:15px;text-transform:uppercase;letter-spacing:.04em;width:42%}.plate.np td b{font-size:20px}
+.plate.np .rv{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#7d868b)}
 </style>
 </head>
 <body>
 <header>
-<h1>Charging Bench<small id="vtag">v8.20</small></h1>
+<h1>Charging Bench<small id="vtag">v8.21</small></h1>
 <span id="sum"></span>
 <button id="tourb" class="g"><span class="wl">How to use</span><span class="sl">Help</span></button><button id="sgb" class="g"><span class="wl">Study guide</span><span class="sl">Guide</span></button>
 <button id="jodh" class="g" title="Job of the day"><span class="wl">Job of the day</span><span class="sl">Today</span></button><button id="setb">Job setup</button>
@@ -319,9 +327,10 @@ details.items summary{cursor:pointer;font-weight:600;margin-top:12px}
 <div class="row" style="justify-content:space-between"><h2>How to use the bench</h2><div class="row"><button class="g" id="tourg">Start a guided job</button><button id="tourx">Got it</button></div></div>
 <ol>
 <li><b>Read the job tag first.</b> It shows the unit's rating plate (factory charge, line set it was charged for, and on TXV units the required subcooling), the line set length on this job, and what the customer or the last tech said. The tag button in the Job tab brings it back.</li>
+<li><b>Get your equipment out.</b> The refrigerant cylinder (on its scale) and the recovery machine stay in the truck until you need them. Tap Get cylinder or Get recovery, then tap the grass beside the outdoor unit where you want it. Move it later the same way.</li>
 <li><b>Hook up.</b> There is no manifold. Tap Low stubby to put a stubby gauge on the suction service port, and High stubby for the liquid service port (or tap the dashed gauge on the bench). Each sits on a flare tee. One charging hose does the rest: Hose → suction or Hose → liquid puts its port end on the side port of that tee, and Hose → cylinder or Hose → recovery puts its other end on the cylinder or the recovery machine. The hose has a ball valve at its port end: close it before you move the hose, so it doesn't vent.</li>
 <li><b>Purge the air.</b> With the hose on the cylinder and the cylinder valve open, tap Purge hose, then press and hold the hose's port end. Air comes out first and you can't see it. Let go when a steady vapor jet shows.</li>
-<li><b>Take temperatures by tapping the spot.</b> Tap the suction line and the liquid line near the service valves, the air going into the outdoor coil, and the return air at the indoor unit. A probe takes a few seconds on the spot, then reads once and holds the number, with how long ago you took it. Tap again for a fresh reading after any change, once it has settled.</li>
+<li><b>Put your probes on.</b> Tap the suction line and the liquid line near the service valves to put a pipe clamp on each, the air going into the outdoor coil, and the return air at the indoor unit (and the supply air when you need the split). A probe takes a few seconds to settle, then reads live for the rest of the job. Read the numbers once the unit has settled, never while refrigerant is moving.</li>
 <li><b>Start the unit.</b> Tap the thermostat for COOL. Let it run. The game clock shows how long it has run and how long since you last changed the charge.</li>
 <li><b>Valves:</b> the hose's ball valve is on or off. You meter with the cylinder valve: tap it to pick Closed, Cracked or Open. To add refrigerant, put the hose on the suction tee and the cylinder, turn the cylinder upside down (liquid), open the ball valve, then crack the cylinder valve: liquid meters into the suction port. Close the cylinder valve and leave the ball valve open a few seconds so the running unit pulls in the liquid left in the hose, then close the ball valve to read the true suction pressure.</li>
 <li><b>To remove refrigerant,</b> close the ball valve, move the hose's port end to the liquid tee and its other end to the recovery machine, turn the machine on and open the ball valve to pull liquid. Close the ball valve and leave the machine running a few seconds: it pulls the hose empty. Never open the hose on the liquid tee while its other end is on your charging cylinder.</li>
@@ -350,7 +359,7 @@ details.items summary{cursor:pointer;font-weight:600;margin-top:12px}
 <div class="main">
  <div id="col">
   <div class="rot">Turn your phone sideways to use the bench.</div>
-  <div class="benchwrap" id="bw"><svg id="bench" viewBox="0 0 1000 652" role="img" aria-label="Charging bench: outdoor unit with stubby gauges, cylinder on a scale, indoor air handler"><defs>
+  <div class="benchwrap" id="bw"><svg id="bench" viewBox="0 0 1000 652" role="img" aria-label="Charging bench: outdoor unit with stubby gauges, the yard where the cylinder and recovery machine go, and the air handler in the basement"><defs>
    <linearGradient id="cab" x1="0" x2="1"><stop offset="0" stop-color="#8f979c"/><stop offset=".5" stop-color="#b9c0c4"/><stop offset="1" stop-color="#7d868b"/></linearGradient>
    <linearGradient id="cyl" x1="0" x2="1"><stop offset="0" stop-color="#8e8b82"/><stop offset=".45" stop-color="#d3d0c6"/><stop offset="1" stop-color="#7f7c73"/></linearGradient>
    <linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d79a5e"/><stop offset=".5" stop-color="#b87333"/><stop offset="1" stop-color="#8a5222"/></linearGradient>
@@ -359,7 +368,13 @@ details.items summary{cursor:pointer;font-weight:600;margin-top:12px}
    <pattern id="coilfin" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#c9cdcf"/><rect width="1" height="4" fill="#9aa1a5"/></pattern>
    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e8eaeb"/><rect y="5" width="8" height="2" fill="#a9b0b4"/></pattern>
    <filter id="shim" x="-60%" y="-120%" width="220%" height="340%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.07" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="1.7s" values="0.020 0.070;0.027 0.095;0.017 0.060;0.020 0.070" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
-  </defs><g id="art"></g><g id="fx"></g></svg><div id="alarm" class="alarm" role="alert" hidden></div><div id="coach" class="nxc coachbox" aria-live="polite" hidden><b>NEXT</b><span></span></div><div class="zbar" aria-label="Zoom the bench"><button class="g" id="zout" aria-label="Zoom out">−</button><span id="zmlab"></span><button class="g" id="zin" aria-label="Zoom in">+</button><button class="g" id="zfit" hidden>Fit</button></div></div>
+     <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8aa36b"/><stop offset="1" stop-color="#76925a"/></linearGradient>
+   <pattern id="block" width="64" height="32" patternUnits="userSpaceOnUse"><rect width="64" height="32" fill="#cfccc4"/><path d="M0 .5 H64 M0 16.5 H64 M.5 0 V16 M32.5 16 V32" stroke="#b3afa6" stroke-width="1"/></pattern>
+   <linearGradient id="galv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9cfd2"/><stop offset=".5" stop-color="#e6eaec"/><stop offset="1" stop-color="#b3babe"/></linearGradient>
+   <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".45" stop-color="#b9c0c4"/><stop offset=".55" stop-color="#d9dee1"/><stop offset="1" stop-color="#8f979c"/></linearGradient>
+   <radialGradient id="face" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".8" stop-color="#f3f3ee"/><stop offset="1" stop-color="#dcdcd4"/></radialGradient>
+   <linearGradient id="heat" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd9a3" stop-opacity=".22"/><stop offset="1" stop-color="#ffe9c9" stop-opacity="0"/></linearGradient>
+  </defs><g id="art"></g><g id="anim" pointer-events="none"></g><g id="fx"></g></svg><div id="alarm" class="alarm" role="alert" hidden></div><div id="coach" class="nxc coachbox" aria-live="polite" hidden><b>NEXT</b><span></span></div><div class="zbar" aria-label="Zoom the bench"><button class="g" id="zout" aria-label="Zoom out">−</button><span id="zmlab"></span><button class="g" id="zin" aria-label="Zoom in">+</button><button class="g" id="zfit" hidden>Fit</button></div></div>
   <div class="tray" id="tray"></div>
  </div>
  <aside class="panel" id="panel">
@@ -604,7 +619,7 @@ const GDM={wb:[55,57,59,61,63,65,67,69,71],od:[60,65,70,75,80,85,90,95,100,105,1
    pressures and temperatures for any charge and weather. The game adds
    time (two time constants), hoses, manifold, cylinder, scale, recovery
    machine and instruments, and scores the outcome. */
-const VER='8.20',CODEV='C3';
+const VER='8.21',CODEV='C3';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let RNG=Math.random;const mulb=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -774,7 +789,7 @@ function newJob(o={}){
  const S=unitS(u,meter,L),C=condC(J.od,J.idb,J.wb);
  G={seed,sel:D.sel,ver:VER,u,meter,od:J.od,wb:J.wb,idb:J.idb,L,kind,fav,S,C,mref,mcor,M:Math.max(mcor*.5,mcor+d/16),M0:0,fault:D.fault,diag:D.diag,story:D.story,comp:D.comp,jod:o.jod||null,fixed:{},last:{},hoz:0,
   mode,name:$('nm').value.trim(),t:0,run:false,runT:0,lastChg:0,chgOn:false,started:false,hints:0,hintDeep:0,mathChecks:0,mathDeep:0,adj:0,marks:[],warned:{},
-  hose:{B:false,R:false,Y:'park',P:'park'},kv:{L:'closed',H:'closed'},cyl:{inv:false,open:false,crk:false,net:rnd(9,21),tare:5.6,T:J.od},
+  hose:{B:false,R:false,Y:'park',P:'park'},place:{C:null,R:null},placing:null,kv:{L:'closed',H:'closed'},cyl:{inv:false,open:false,crk:false,net:rnd(9,21),tare:5.6,T:J.od},
   rec:{on:false,oz:0},zero:0,zeroed:false,air:{B:0,R:0,Y:1},airSys:0,inst:{cs:false,cl:false,od:false,ps:false,sp:false},tap:{},
   tool:null,crack:null,vent:0,purgeVent:0,backfeed:0,vapIn:0,liqOpen:0,addedOff:0,
   added:0,removed:0,cylOut:0,log:[],hist:[],ws:{m:'',od:'',wb:'',db:'',tgt:'',meas:'',net:'',tot:'',sat:'',fault:'',split:'',appr:''},tagSeen:false,done:false,guess:null,ssKey:'',ss:null,fl:{}};
@@ -801,10 +816,11 @@ function newJob(o={}){
  G.log.unshift({t:`Job ${G.code}: ${G.U.mk} method, ${meter==='piston'?'piston':'TXV'}, ${L} ft line set.`,c:'',at:0});
  // v8.7 (cycle 7 #10): a typed code that now gives a different job says so
  G.replaced=null;if(!o.restore&&o.entered&&o.entered!==G.code){G.replaced=o.entered;G.log.unshift({t:`Code ${o.entered} now gives job ${G.code}. ${REPL[o.why]||REPL.hps} If the code came from an older version of the game, the job may also differ from the one first played. The same code always gives this job in v${VER}.`,c:'warn',at:0})}
- if(o.restore){Object.assign(G,o.restore);G.hoz=G.hoz||0;if(!G.hose.P)G.hose.P='park';G.tap=G.tap||{};for(const k in G.inst)if(G.inst[k]&&!G.tap[k])G.inst[k]=false;G.C.ice=Math.round((G.ice||0)*50)/50;G.ss=null;G.ssKey='';G.guess=null;if(G.fixed&&G.fixed[G.fault]){G.C.airf=1;G.C.odf=1;G.S.rst=0;clearFaultS()}}
+ if(o.restore){Object.assign(G,o.restore);if(!o.restore.place)G.place={C:PLDEF.C.slice(),R:PLDEF.R.slice()};G.placing=null;G.hoz=G.hoz||0;if(!G.hose.P)G.hose.P='park';G.tap=G.tap||{};for(const k in G.inst)if(G.inst[k]&&!G.tap[k])G.inst[k]=false;G.C.ice=Math.round((G.ice||0)*50)/50;G.ss=null;G.ssKey='';G.guess=null;if(G.fixed&&G.fixed[G.fault]){G.C.airf=1;G.C.odf=1;G.S.rst=0;clearFaultS()}}
  G.ss=null;G.ssKey='';supplyAir();
  $('res').hidden=true;$('setup').hidden=true;savePrefs();
  if(G.iced&&!o.restore)logIt(`On arrival: ${G.fault==='air'?'the indoor coil is a block of ice and water is dripping from the suction line insulation':'the first passes of the indoor coil are iced over'}. Readings on an iced coil mean nothing for the charge: thaw it completely first, then find out why it froze.`,'w',true);
+ if(!o.restore&&window.CB_AUTOPLACE)G.place={C:PLDEF.C.slice(),R:PLDEF.R.slice()};
  render();if(!o.restore)tagShow();say(o.restore?'Job restored where you left off.':'The clock starts with your first move on the bench.','t');snap()}
 /* supply air leaving the indoor coil at the settled state (the probe reads it once the unit has run) */
 function supplyAir(){const ss=ssAt(G.M),sp=MODEL.supply(G.S,G.C,ss.raw);G.sup={db:G.run?G.idb-(G.idb-sp.db)*clamp(G.runT/120,0,1):G.idb}}
@@ -884,6 +900,13 @@ const cAmt=()=>!G.cyl.open?0:G.cyl.crk?.25:1,cylState=()=>!G.cyl.open?'closed':G
  G.hoz = oz of liquid in the hose. It fills on the way to the system (liquid charge) or out of it (liquid tee), clears into a running
  suction side through an open ball valve, goes to the recovery machine when it pulls the hose, and vents when the hose end comes off. */
 const HOSEOZ=1.7;
+/* v8.21 (Bryan): the cylinder (on its scale) and the recovery machine stay in the truck until the student asks for one, then go
+ where the student taps on the grass beside the outdoor unit. G.place.C / G.place.R = [x, bottom y] or null. */
+// the cylinder on its scale is drawn at 0.8 size, set back in the yard, so its valve stays clear of the pipe clamps on the line set
+const PLDEF={C:[480,642],R:[603,600]},PLBOX={C:[440,600,636,650],R:[437,609,566,640]},CS=.8;
+const cylPt=(x,y)=>{const P=G.place&&G.place.C||PLDEF.C;return[P[0]+(x-480)*CS,P[1]+(y-639)*CS]};
+const out=k=>!!(G.place&&G.place[k]),pOff=k=>out(k)?[G.place[k][0]-PLDEF[k][0],G.place[k][1]-PLDEF[k][1]]:[0,0];
+let PLPT=null;
 /* v8.20 (fidelity Addendum 18): what the hose holds follows the hose pressure. At cylinder pressure (cylinder open or cracked
  with the ball valve shut, or the cylinder wide open and flowing) it is full of liquid. Metered through a cracked cylinder valve
  the liquid flashes at the valve and the hose carries a two-phase mix near suction pressure: about 0.45 oz.
@@ -974,7 +997,7 @@ function step(dt){if(!G||G.done)return;G.t+=dt;if(G.run)G.runT+=dt;const v0=G.ve
  G.cyl.T+=(G.od-G.cyl.T)*(1-Math.exp(-dt/400));
  if(F.chg&&!G.run)warnOnce('off',F.via==='L'?'The unit is off. Liquid in the suction side of a stopped unit can reach the compressor at start, and you can\'t watch the readings move. Start the unit, then charge.':'The unit is off. Liquid into the liquid port is a way to start a weigh-in on an empty system. On this job, start the unit and meter liquid into the suction port so you can watch the readings.',120);
  {const dv=G.vent+G.backfeed-v0;if(F.ventS||F.ventC||F.back)G.alarmOz=(G.alarmOz||0)+dv;else G.alarmOz=0}
- relax(dt);supplyAir();iceStep(dt,F);tapDone();
+ relax(dt);supplyAir();iceStep(dt,F);tapDone();tapLive();
  // v8.10 (cycle 8 #5): a one-time tip once refrigerant has moved for 25 s at real speed
  if((F.chg||F.rec)&&!G.flowTip&&G.t-(G.flowStart??G.t)>=25&&effSpeed()<=1){G.flowTip=true;const rt=Math.round(Math.abs(G.M-(G.flowM0??G.M))*16/Math.max(.1,(G.t-G.flowStart)/60));// v8.13 (cycle 9 #3): the rate this valve is really moving
   say(G.mode==='practice'?`Tip: Auto runs at real speed while refrigerant moves (about ${rt} oz a minute right now), so you can meter it by the scale. In Practice you can pick 4x on the speed button while it flows; watch the scale, because an overshoot is still yours.`:`Tip: refrigerant moves at real speed, about ${rt} oz a minute right now, so you can meter it by the scale. The speed button can't run faster while it flows in this mode. The clock speeds up again once the valve is closed.`,'t')}
@@ -1050,16 +1073,18 @@ function thawCoil(){if(!G||G.done)return;if((G.ice||0)<0.03){say('There is no fr
  G.started=true;const call=G.run||!!(G.hps&&G.hps.call)||!!(G.lps&&G.lps.call);G.run=false;G.hps=null;G.lps=null;G.thaw=true;let n=0;while(G.ice>0.003&&n<7200){step(1);n++}G.thaw=false;G.ice=0;G.C.ice=0;G.ss=null;G.ssKey='';G.iceLv=0;G.lastChg=G.t;G.runT=0;G.thawN=(G.thawN||0)+1;G.iceFix=false;
  logIt(`Thawed the coil: compressor off, blower on for ${clock(n)}. The coil and suction line are clear. ${call?'Set the thermostat back to COOL, let it run, and find the cause: low subcooling points to an undercharge, normal subcooling to low airflow.':''}`,'g',true);render()}
 /* what the instruments show */
-/* v8.17 (Bryan): temperatures are taken by tapping the spot. A tap reads that spot once; the reading holds until the next tap.
+/* v8.17 (Bryan): temperatures are taken by tapping the spot. v8.21 (Bryan): once placed, a probe stays on and reads live.
  meas() returns the tapped pipe temperatures with the gauges as they read now, the way a technician works it out. */
 const TAPOLD=300;// unit seconds: older than this, or older than the last change, the coach asks for a fresh tap
 const tapT=k=>G.tap&&G.tap[k]?G.tap[k].t:null;
 // v8.19 (Debugging v8.18 C): a tap taken before the unit settled (settle time after the last change or start, and run time) does not show the settled charge
 const tapEarly=k=>{const t=tapT(k);if(t==null)return false;const U=G.U;return t<G.lastChg+U.stab[G.meter]*60||(G.run&&G.runT-(G.t-t)<U.run[G.meter]*60)};
-const tapStale=k=>{const t=tapT(k);return t==null||t<G.lastChg||G.t-t>TAPOLD||!!G.tap[k].mv||(G.run&&waitLeft()<=0&&tapEarly(k))};
+// v8.21 (Bryan): a probe, once placed, stays on and reads live, so the only stale probe is one that isn't on yet
+const tapStale=k=>tapT(k)==null;
+function tapLive(){if(!G.tap)return;for(const k in G.tap)if(G.tapP==null||G.tapP[k]==null){Object.assign(G.tap[k],tapRead(k));delete G.tap[k].mv}}
 const TAPS=10;// v8.18 (Addendum 17 gap 4): unit seconds a probe needs on the pipe or in the air before it reads
 const tapPend=()=>G&&G.tapP?Object.keys(G.tapP).length:0;
-function tapAgo(k){if(G.tapP&&G.tapP[k]!=null)return'reading…';const t=tapT(k);if(t==null)return'';const a=G.t-t;return a<5?'just now':clock(a)+' ago'}
+function tapAgo(k){if(G.tapP&&G.tapP[k]!=null)return'reading…';return tapT(k)==null?'':'live'}
 function tapRead(k){const P={cs:()=>({v:V('Ts')}),cl:()=>({v:V('Tl')}),od:()=>({v:G.od}),ps:()=>({db:G.idb,wb:G.wb}),sp:()=>({v:G.sup.db})}[k]();return Object.assign({t:G.t},P)}
 function meas(g){g=g||gauges();const tp=G.tap||{},o={Ts:G.inst.cs&&tp.cs?tp.cs.v:null,Tl:G.inst.cl&&tp.cl?tp.cl.v:null};
  o.SH=o.Ts!=null&&G.hose.B?Math.max(0,o.Ts-tDew(g.L)):null;o.SC=o.Tl!=null&&G.hose.R?Math.max(0,tBub(g.H)-o.Tl):null;
@@ -1071,8 +1096,8 @@ function flash(t,c){const b=$('bw');if(!b)return;b.classList.remove('wfl');void 
 /* ---------- actions ---------- */
 // v8.17: keep the last superheat and subcooling the student could read in step with a fresh tap or a gauge coming off
 // v8.18: a probe reads once it has been on the spot TAPS unit seconds
-function tapDone(){if(!G.tapP)return;for(const x of Object.keys(G.tapP)){if(flowing)G.tapMv[x]=true;if(G.t-G.tapP[x]<TAPS)continue;delete G.tapP[x];G.inst[x]=true;G.tap=G.tap||{};const r=G.tap[x]=tapRead(x);r.mv=!!(G.tapMv&&G.tapMv[x]);noteLast();
- logIt(({cs:()=>`Suction line: ${r1(r.v).toFixed(1)}°F.`,cl:()=>`Liquid line: ${r1(r.v).toFixed(1)}°F.`,od:()=>`Outdoor air: ${r.v.toFixed(1)}°F.`,ps:()=>`Return air: ${r.db.toFixed(1)}°F dry bulb, ${r.wb.toFixed(1)}°F wet bulb.`,sp:()=>`Supply air: ${r1(r.v).toFixed(1)}°F.`})[x]()+(r.mv&&(x==='cs'||x==='cl')?' Refrigerant was moving while it read, so this number will not hold: tap again once it settles.':''),r.mv&&(x==='cs'||x==='cl')?'w':'')}}
+function tapDone(){if(!G.tapP)return;for(const x of Object.keys(G.tapP)){if(G.t-G.tapP[x]<TAPS)continue;delete G.tapP[x];G.inst[x]=true;G.tap=G.tap||{};const r=G.tap[x]=tapRead(x);noteLast();
+ logIt(({cs:()=>`Suction line: ${r1(r.v).toFixed(1)}°F.`,cl:()=>`Liquid line: ${r1(r.v).toFixed(1)}°F.`,od:()=>`Outdoor air: ${r.v.toFixed(1)}°F.`,ps:()=>`Return air: ${r.db.toFixed(1)}°F dry bulb, ${r.wb.toFixed(1)}°F wet bulb.`,sp:()=>`Supply air: ${r1(r.v).toFixed(1)}°F.`})[x]()+' It stays on and reads live from now on.')}}
 function noteLast(){const g=gauges(),m=meas(g),Ls=G.last;if(!Ls||!(G.kv.L==='closed'&&G.kv.H==='closed'&&!flowing))return;if(m.SH!=null)Ls.SH=m.SH;if(m.SC!=null)Ls.SC=m.SC}
 function act(a,x,ok){if(!G||G.done)return;audio();if(a!=='tag'&&a!=='zoom')G.started=true;if(a==='hoseB'||a==='hoseR')noteLast();
  switch(a){
@@ -1088,7 +1113,12 @@ function act(a,x,ok){if(!G||G.done)return;audio();if(a!=='tag'&&a!=='zoom')G.sta
   if(to!=='park'&&!G.hose[to==='L'?'B':'R']){logIt(`Put the ${to==='L'?'low':'high'} stubby gauge on first: the hose goes on the side port of its tee.`,'w');break}
   G.hose.P=to;G.kv.L='closed';G.kv.H='closed';
   logIt(to==='L'?'Charging hose on the suction tee, its ball valve closed.':to==='H'?'Charging hose on the liquid tee, its ball valve closed.':`Charging hose off the ${from==='L'?'suction':'liquid'} tee.`);click();break}
+ case'get':{if(G.placing===x){G.placing=null;say('Put that back down: nothing moved.','t');break}G.placing=x;say(`Tap the grass beside the outdoor unit where you want the ${x==='C'?'refrigerant cylinder (it sits on its scale)':'recovery machine'}.`,'t');click();break}
+ case'grass':{const k=x||G.placing;if(!k)break;const b=PLBOX[k],pt=PLPT&&performance.now()-PLPT.at<2000?PLPT:null;let px=pt?pt.x:PLDEF[k][0],py=pt?pt.y+(k==='C'?30:10):PLDEF[k][1];px=clamp(px,b[0],b[1]);py=clamp(py,b[2],b[3]);
+  const was=out(k);G.place[k]=[Math.round(px),Math.round(py)];G.placing=null;PLPT=null;logIt(k==='C'?(was?'Cylinder and scale moved.':'Refrigerant cylinder on its scale, on the grass. Zero the scale once the hose is on.'):(was?'Recovery machine moved.':'Recovery machine on the grass. Its inlet takes the charging hose.'));click();break}
  case'hoseY':{const to=x,from=G.hose.Y,park=from===to;
+  if(!park&&to==='cyl'&&!out('C')){logIt('Get the refrigerant cylinder out first: tap Get cylinder, then tap the grass where you want it.','w');break}
+  if(!park&&to==='rec'&&!out('R')){logIt('Get the recovery machine out first: tap Get recovery, then tap the grass where you want it.','w');break}
   if(from!=='park'&&!ok&&(from==='cyl'&&G.cyl.open||kOpen('L')||kOpen('H')||(G.hoz||0)>0.05)){const vent=from==='cyl'&&G.cyl.open?' The cylinder valve is open: it will vent until you close it.':kOpen('L')||kOpen('H')?' The hose ball valve is open: the system will vent out the loose end until you close it.':'';
    ask(park?`Take the charging hose off the ${from==='cyl'?'cylinder':'recovery machine'}?${vent}${(G.hoz||0)>0.05?` About ${r1(G.hoz)} oz of liquid in the hose will blow out.`:''}`:`Move the charging hose from the ${from==='cyl'?'cylinder':'recovery machine'} to the ${to==='cyl'?'cylinder':'recovery machine'}?${vent}${(G.hoz||0)>0.05?` About ${r1(G.hoz)} oz of liquid in the hose will blow out.`:''}`,park?'Take it off':'Move it',()=>act('hoseY',to,1));return}
   const was=scaleShow();if(from!=='park'&&(G.hoz||0)>0.05){const v=G.hoz;G.hoseVent=(G.hoseVent||0)+v;// scored by the Best practice hose item, not the Critical vent line (like the v4 red hose)
@@ -1100,12 +1130,12 @@ function act(a,x,ok){if(!G||G.done)return;audio();if(a!=='tag'&&a!=='zoom')G.sta
   if(G.zero&&Math.abs(scaleShow()-was)>.05)say(`Scale changed ${Math.abs(scaleShow()-was).toFixed(2)} lb: the hose weighs on it. Zero again with the hose on before you charge.`,'t');
   click();break}
  case'cylv':G.cyl.open=!G.cyl.open;G.cyl.crk=false;if(G.cyl.open){G.stepFrom=scaleShow();G.stepRec=G.rec.oz;G.stepHoz=G.hoz}logIt(G.cyl.open?'Cylinder valve open.':'Cylinder valve closed.');click();break;
- case'flip':if(G.hose.Y==='cyl'&&G.cyl.open){logIt('Close the cylinder valve before you turn the cylinder over.','w');break}G.cyl.inv=!G.cyl.inv;logIt(G.cyl.inv?'Cylinder turned upside down: the valve now draws liquid.':'Cylinder upright: the valve draws vapor.');click();break;
- case'zero':G.zero=scaleRaw();if(G.hose.Y==='cyl'&&G.added+G.backfeed===0)G.zeroed=true;logIt('Scale zeroed.');click();break;
+ case'flip':if(!out('C')){logIt('Get the refrigerant cylinder out first.','w');break}if(G.hose.Y==='cyl'&&G.cyl.open){logIt('Close the cylinder valve before you turn the cylinder over.','w');break}G.cyl.inv=!G.cyl.inv;logIt(G.cyl.inv?'Cylinder turned upside down: the valve now draws liquid.':'Cylinder upright: the valve draws vapor.');click();break;
+ case'zero':if(!out('C')){logIt('Get the refrigerant cylinder and its scale out first.','w');break}G.zero=scaleRaw();if(G.hose.Y==='cyl'&&G.added+G.backfeed===0)G.zeroed=true;logIt('Scale zeroed.');click();break;
  case'rpow':if(!yOnRec()&&!G.rec.on){logIt('Put the charging hose on the recovery machine inlet first.','w');break}G.rec.on=!G.rec.on;logIt(G.rec.on?'Recovery machine on. It pumps into its recovery cylinder.':'Recovery machine off.');click();break;
  case'knob':openMenu(x);return;
- case'inst':{G.tapP=G.tapP||{};if(G.tapP[x]!=null)break;G.tapP[x]=G.t;G.tapMv=G.tapMv||{};G.tapMv[x]=flowing;
-  logIt({cs:'Probe on the suction line, 4 to 6 in. from the service valve. Hold it there while it reads.',cl:'Probe on the liquid line at the service valve. Hold it there while it reads.',od:'Probe in the air going into the outdoor coil.',ps:'Psychrometer in the return air at the indoor unit.',sp:'Probe in the supply air above the indoor coil.'}[x]);click();break}
+ case'inst':{G.tapP=G.tapP||{};if(G.tapP[x]!=null)break;if(G.tap&&G.tap[x]){say('That probe is on and reads live.','t');break}G.tapP[x]=G.t;
+  logIt({cs:'Pipe clamp on the suction line, 4 to 6 in. from the service valve. It reads in a few seconds.',cl:'Pipe clamp on the liquid line at the service valve. It reads in a few seconds.',od:'Probe in the air going into the outdoor coil.',ps:'Psychrometer in the return air at the indoor unit.',sp:'Probe in the supply air above the indoor coil.'}[x]);click();break}
  }
  render()}
 function setKnob(s,v){G.started=true;
@@ -1138,7 +1168,8 @@ const showNum=()=>G&&G.mode!=='checkoff';
 function gauge(cx,cy,r,v,kind,lab,col,big){const lo=kind==='lo',mn=lo?-30:0,mx=lo?350:800;// low side: 30 in. Hg shown as a band below 0
  const q=val=>lo?(val<0?(30+val*2.036)/30*.08:.08+.92*Math.min(val,mx)/mx):clamp(val/mx,0,1);
  const A=f=>(225-270*f)*Math.PI/180,P=(f,rr)=>[cx+Math.cos(A(f))*rr,cy-Math.sin(A(f))*rr];
- let g=`<circle cx="${cx}" cy="${cy}" r="${r+5}" fill="${col}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fbfbf8" stroke="#777"/>`;
+ // v8.21 (Bryan): rubber boot in the side color, chrome bezel, a domed face and glass
+ let g=`<circle cx="${cx}" cy="${cy+1.5}" r="${r+8}" fill="#000" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="${r+7.5}" fill="${col}"/><circle cx="${cx}" cy="${cy}" r="${r+7.5}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${r+3}" fill="url(#chrome)" stroke="#5f686d" stroke-width=".8"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#face)" stroke="#8a9196" stroke-width=".6"/>`;
  const ticks=lo?[0,50,100,150,200,250,300,350]:[0,100,200,300,400,500,600,700,800];
  if(big){for(let tv=0;tv<=mx;tv+=lo?5:10){if(tv%(lo?50:100)===0)continue;const f=q(tv),mid=tv%(lo?25:50)===0,[x1,y1]=P(f,r*(mid?.88:.91)),[x2,y2]=P(f,r*.97);g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1C2023" stroke-width="${mid?1.2:.8}"/>`}
   if(lo)for(const tv of[-10,-20])g+=(()=>{const f=q(tv),[x1,y1]=P(f,r*.9),[x2,y2]=P(f,r*.97);return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d0342c" stroke-width="1"/>`})()}
@@ -1148,31 +1179,42 @@ function gauge(cx,cy,r,v,kind,lab,col,big){const lo=kind==='lo',mn=lo?-30:0,mx=l
  if(big){const t0=lo?0:30,t1=lo?110:150;for(let t=t0;t<=t1;t+=5){const pp=pSide(t,lo);if(pp>mx||pp<0&&!lo)continue;const f=q(pp),lab=t%10===0,[x1,y1]=P(f,r*.56),[x2,y2]=P(f,r*(lab?.63:.6));g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c0392b" stroke-width="${lab?1.2:.8}"/>`;if(lab&&(lo?(t<40?t%20===0:true):t%20===0)){const [tx,ty]=P(f,r*.47);g+=`<text x="${tx}" y="${ty+3}" font-size="${r*.085}" text-anchor="middle" fill="#c0392b" font-family="Barlow">${t}</text>`}}}
  else{const temps=lo?[0,30,60]:[80,110,140];for(const t of temps){const f=q(pSide(t,lo));const [tx,ty]=P(f,r*.40);g+=`<text x="${tx}" y="${ty+3}" font-size="${r*.16}" text-anchor="middle" fill="#c0392b" font-family="Barlow">${t}°</text>`}}
  g+=big?`<text x="${cx}" y="${cy+r*.31}" font-size="${r*.09}" text-anchor="middle" fill="#555" font-family="Barlow">psig (black) · ${RN()} °F (red)</text>`:`<text x="${cx}" y="${cy+r*.3}" font-size="${r*.14}" text-anchor="middle" fill="#555" font-family="Barlow">psig · ${RN()} °F</text>`;
- const f=q(v),[nx,ny]=P(f,r*.93);g+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="#222"/>`;
+ const f=q(v),[nx,ny]=P(f,r*.93),[bx,by]=P(f,-r*.16),[tx2,ty2]=P(f,r*.72);g+=`<line x1="${bx}" y1="${by}" x2="${nx}" y2="${ny}" stroke="#111" stroke-width="${Math.max(2,r*.07)}" stroke-linecap="round"/><line x1="${tx2}" y1="${ty2}" x2="${nx}" y2="${ny}" stroke="#d0342c" stroke-width="${Math.max(1.6,r*.05)}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${Math.max(3.5,r*.1)}" fill="#2a2f33" stroke="#888" stroke-width=".6"/><path d="M${cx-r*.78} ${cy-r*.28} A${r*.86} ${r*.86} 0 0 1 ${cx+r*.28} ${cy-r*.8}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="${Math.max(1.5,r*.07)}" stroke-linecap="round"/>`;
  g+=T(cx,cy-r-10,lab+(showNum()?`: ${v<0?r1(-v*2.036)+' in. Hg':Math.round(v)+' psig'}`:''),12.5,700);return g}
 function bez(a,b,sag){const mx=(a[0]+b[0])/2,c1=[a[0],a[1]+sag],c2=[b[0],b[1]+sag];return`M${a[0]} ${a[1]} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${b[0]} ${b[1]}`}
 function hoseP(d,col,flow){return`<path d="${d}" fill="none" stroke="transparent" stroke-width="18" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#222" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>${flow?`<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="4 8" class="flow"/>`:''}`}
 const PT={sucPort:[366,446],liqPort:[362,409],cylUp:[480,474],cylInv:[480,600],rec:[588,516],
  gL:[430,378],gH:[362,326],teeL:[388,422],teeH:[362,372],hL:[404,422],hH:[382,372],hPark:[430,522],yPark:[540,500],tapS:[520,470],tapL:[520,432]};
 const hoseEnd=()=>G.hose.P==='L'?PT.hL:G.hose.P==='H'?PT.hH:PT.hPark;
-/* v8.17: a tapped spot shows a marker; the reading itself is on the thermometer */
-function tapSpot(k,c,lab){const on=G.tap&&G.tap[k],fresh=on&&!tapStale(k);return hit('inst',k,`<rect x="${c[0]-24}" y="${c[1]-18}" width="60" height="36" fill="transparent"/><circle cx="${c[0]}" cy="${c[1]}" r="9" fill="${on?'#f2c230':'transparent'}" fill-opacity="${fresh?1:.45}" stroke="${on?'#111':'#888'}" stroke-width="1.6" stroke-dasharray="${on?'':'4 3'}" class="hl"/>${on?'':T(c[0]+22,c[1]+4,'tap',9,700,'middle','#4d5a63')}`,lab)}
+/* v8.21 (Bryan): a placed probe is a pipe clamp with a lead to the thermometer; it reads live */
+function tapSpot(k,c,lab){const on=G.tap&&G.tap[k],pend=G.tapP&&G.tapP[k]!=null,big=k==='cs';
+ let s=`<rect x="${c[0]-24}" y="${c[1]-16}" width="60" height="32" fill="transparent"/>`;
+ if(on||pend){const h=big?26:18;
+  s+=`<path d="M${c[0]} ${c[1]-h/2} C ${c[0]} ${c[1]-70}, 470 250, ${k==='cs'?452:430} 203" fill="none" stroke="#1d1f20" stroke-width="2" pointer-events="none"/>`+
+   `<rect x="${c[0]-8}" y="${c[1]-h/2}" width="16" height="${h}" rx="4" fill="#2b2f33" stroke="#111" class="hl"/><rect x="${c[0]-6}" y="${c[1]-h/2-9}" width="12" height="10" rx="2" fill="#f2c230" stroke="#111"/><rect x="${c[0]-2}" y="${c[1]-3}" width="4" height="6" fill="#c0c5c8"/>`+
+   (pend?`<circle cx="${c[0]}" cy="${c[1]}" r="${h/2+6}" fill="none" stroke="#f2c230" stroke-width="2" class="pulse" pointer-events="none"/>`:'')}
+ else s+=`<circle cx="${c[0]}" cy="${c[1]}" r="9" fill="transparent" stroke="#888" stroke-width="1.6" stroke-dasharray="4 3" class="hl"/>${T(c[0]+30,c[1]-10,'clamp',9,700,'middle','#4d5a63')}`;
+ return hit('inst',k,s,lab)}
+/* a handheld meter: yellow bumper, dark body, green LCD */
+function meterBox(x,y,w,h,title,lines,fs){fs=fs||11;return`<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="10" fill="#e0b000" stroke="#6b5000"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#2a2f33"/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-20}" rx="3" fill="#b9d3a0" stroke="#7d9a68"/>`+
+ lines.map((l,i)=>T(x+9,y+5+fs+2+i*(fs+5),l,fs,700,'start','#1a2a12')).join('')+T(x+w/2,y+h-5,title,7,700,'middle','#cfd6da')}
 function draw(){const g=[],M=meas(),gg=gauges(),F=G.fl||{},run=G.run||!!(G.hps&&G.hps.call)||!!(G.lps&&G.lps.call);
- // backdrop: yard and house wall
- g.push(`<rect x="0" y="0" width="672" height="640" fill="url(#sky)"/><rect x="0" y="540" width="672" height="112" fill="#8aa36b"/><rect x="0" y="536" width="672" height="8" fill="#6f8a52"/>`);
+ // ---- outside: yard
+ g.push(`<rect x="0" y="0" width="672" height="640" fill="url(#sky)"/><rect x="0" y="540" width="672" height="112" fill="url(#lawn)"/><rect x="0" y="536" width="672" height="8" fill="#6f8a52"/>`);
  g.push(`<rect x="34" y="528" width="340" height="18" fill="#c8c6bf" stroke="#9a978f"/>`);
- g.push(`<rect x="672" y="0" width="328" height="652" fill="#efe9dc"/><rect x="660" y="0" width="22" height="652" fill="#d7d1c3" stroke="#b5ae9e"/>`);
- for(let y=10;y<652;y+=22)g.push(`<line x1="660" y1="${y}" x2="682" y2="${y}" stroke="#b5ae9e"/>`);
- g.push(T(590,24,'OUTSIDE',13,700,'middle','#4d5a63'),T(840,24,'INSIDE',13,700,'middle','#7a6f58'));
+ // ---- inside: basement (poured wall, block wall behind, joists overhead, slab floor)
+ g.push(`<rect x="672" y="0" width="328" height="652" fill="url(#block)"/><rect x="672" y="596" width="328" height="56" fill="#a9a6a0"/><rect x="672" y="594" width="328" height="4" fill="#8e8b85"/>`);
+ g.push(`<rect x="672" y="0" width="328" height="8" fill="#b88a55"/>`+[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${684+i*38}" y="8" width="11" height="22" fill="#c99a62" stroke="#9c7442" stroke-width=".8"/>`).join(''));
+ g.push(`<rect x="660" y="0" width="22" height="652" fill="#bdbab3" stroke="#9a978f"/><rect x="660" y="0" width="22" height="40" fill="#d7d1c3" stroke="#b5ae9e"/>`);
+ g.push(T(590,24,'OUTSIDE',13,700,'middle','#4d5a63'),T(722,60,'BASEMENT',12,700,'middle','#5e5a52'));
  // ---- condensing unit
  g.push(`<rect x="60" y="214" width="282" height="316" rx="6" fill="url(#cab)" stroke="#5f686d" stroke-width="2"/>`);
  g.push(`<rect x="74" y="232" width="254" height="270" fill="url(#louv)" stroke="#4a5257"/>`);
  if(G.fault==='coil')g.push(`<g pointer-events="none" opacity=".33"><rect x="74" y="300" width="254" height="202" fill="#7a5a32"/>${[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="${90+i*31}" cy="${330+(i%3)*50}" rx="14" ry="6" fill="#4d3b22"/>`).join('')}</g>`);
  g.push(`<rect x="52" y="198" width="298" height="22" rx="5" fill="#3b4246"/><ellipse cx="201" cy="198" rx="118" ry="9" fill="#262b2e"/>`);
- for(let i=0;i<9;i++){const a=i/9*Math.PI;g.push(`<line x1="${201-Math.cos(a)*112}" y1="${198-Math.sin(a)*3}" x2="${201+Math.cos(a)*112}" y2="${198+Math.sin(a)*3}" stroke="#4b5357" stroke-width="1"/>`)}
- if(run){g.push(`<g opacity=".55">${[0,1,2].map(i=>`<path d="M${150+i*50} 186 q 8 -16 0 -32" stroke="#9fb6c1" stroke-width="3" fill="none" class="pulse"/>`).join('')}</g>`)}
  g.push(`<rect x="60" y="502" width="282" height="28" fill="#6b7479"/>`);
- g.push(hit('tag','',`<rect x="88" y="420" width="92" height="64" rx="3" fill="#f4f4ef" stroke="#888" class="hl"/>${T(134,436,'RATING PLATE',9.5,700)}<line x1="96" y1="446" x2="172" y2="446" stroke="#999"/><line x1="96" y1="456" x2="160" y2="456" stroke="#999"/><line x1="96" y1="466" x2="168" y2="466" stroke="#999"/>${T(134,479,RN(),9,700,'middle','#b3261e')}`,'Rating plate: open the job tag'));
+ // data plate: a riveted plate with the refrigerant and factory charge big enough to read
+ g.push(hit('tag','',`<rect x="84" y="404" width="118" height="88" rx="3" fill="url(#chrome)" stroke="#5f686d" class="hl"/><rect x="84" y="404" width="118" height="16" rx="3" fill="#1C2023"/>${T(143,416,'DATA PLATE',9.5,700,'middle','#f2f2ee')}${[[89,425],[197,425],[89,487],[197,487]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#7d868b"/>`).join('')}${T(143,440,RN()+(A2L()?' (A2L)':''),12,700,'middle','#b3261e')}${T(143,458,'Factory charge',8,600,'middle','#33414a')}${T(143,472,lbOz(G.mref),11.5,700,'middle','#1C2023')}${T(143,486,'tap to read',7.5,600,'middle','#4d5a63')}`,'Data plate: read it close up'));
  // service valve bracket and valves
  g.push(`<rect x="338" y="398" width="14" height="100" fill="#5f686d"/>`);
  g.push(`<rect x="344" y="458" width="30" height="24" rx="3" fill="#c9a85a" stroke="#6b5a2e"/><rect x="344" y="422" width="24" height="20" rx="3" fill="#c9a85a" stroke="#6b5a2e"/>`);
@@ -1180,72 +1222,67 @@ function draw(){const g=[],M=meas(),gg=gauges(),F=G.fl||{},run=G.run||!!(G.hps&&
  if(!G.hose.B)g.push(`<rect x="359" y="${PT.sucPort[1]-7}" width="14" height="9" rx="2" fill="#1f6fd1"/>`);
  if(!G.hose.R)g.push(`<rect x="355" y="${PT.liqPort[1]-7}" width="13" height="9" rx="2" fill="#d0342c"/>`);
  g.push(T(312,476,'SUCTION',9.5,700,'end','#fff'),T(312,438,'LIQUID',9.5,700,'end','#fff'));
- // ---- line set: suction (insulated) and liquid (bare copper)
- g.push(pipe([[372,470],[700,470],[700,228],[782,228]],16,'#1d1f20',.12));
- g.push(pipe([[368,432],[722,432],[722,272],[782,272]],6,CU));
+ // ---- line set: suction (insulated) and liquid (bare copper), through the wall to the cased coil
+ g.push(pipe([[372,470],[700,470],[700,232],[846,232]],16,'#1d1f20',.12));
+ g.push(pipe([[368,432],[722,432],[722,268],[846,268]],6,CU));
  if(G.flood&&run)g.push(`<g pointer-events="none">${pipe([[372,470],[470,470]],16,'#eef4f7',.6)}${[0,1,2,3,4].map(i=>`<circle cx="${384+i*20}" cy="${480+(i%2)*3}" r="2" fill="#9fc3d6"/>`).join('')}</g>`,T(421,500,'sweating cold',9,700,'middle','#2d5f7a'));
  g.push(T(612,455,`Line set: ${G.L} ft`,11,600,'middle','#4d5a63'));
- {const tp=liqPast();if(tp!=null&&tp<ODEW()){const fr=tp<32,col=fr?'#f2f8fc':'#9fc3d6',[x0,y0,lab]=G.S.ll.after?[538,432,[606,416]]:[790,272,[812,292]];const tx=fr?'frosted liquid line':'sweating liquid line';
-  // v8.7 (Debugging v8.6 L1): dots along the stretch of liquid line the hoses don't cover, and a larger label on a backing clear of the hoses
+ {const tp=liqPast();if(tp!=null&&tp<ODEW()){const fr=tp<32,col=fr?'#f2f8fc':'#9fc3d6',[x0,y0,lab]=G.S.ll.after?[538,432,[606,416]]:[730,268,[760,290]];const tx=fr?'frosted liquid line':'sweating liquid line';
   g.push(`<g pointer-events="none">${[0,1,2,3,4,5].map(i=>`<circle cx="${x0+i*18}" cy="${y0+5+(i%2)*2}" r="${fr?2.8:2.3}" fill="${col}" stroke="#2d5f7a" stroke-width=".4"/>`).join('')}<rect x="${lab[0]-56}" y="${lab[1]-11}" width="112" height="15" rx="4" fill="#eef6fb" stroke="#2d5f7a" stroke-width=".8"/></g>`,T(lab[0],lab[1],tx,10.5,700,'middle','#2d5f7a'))}}
- // probe thermometer: the last tapped pipe temperatures, with their age
- {const rd=k=>G.tap&&G.tap[k]?r1(G.tap[k].v).toFixed(1)+'°F':'--.-';
-  g.push(hit('zoom','T',`<rect x="384" y="112" width="112" height="94" rx="8" fill="#2a2f33" stroke="#111" class="hl"/><rect x="392" y="120" width="96" height="66" rx="3" fill="#b9d3a0"/>`+T(396,136,`SUCT ${rd('cs')}`,11,700,'start','#1a2a12')+T(484,148,tapAgo('cs'),8,600,'end','#33502a')+T(396,166,`LIQ  ${rd('cl')}`,11,700,'start','#1a2a12')+T(484,178,tapAgo('cl'),8,600,'end','#33502a')+T(440,199,'PROBE THERMOMETER',7.5,700,'middle','#cfd6da'),'Probe thermometer: see it close up'))}
- // outdoor air: tap the air going into the coil
- {const t=G.tap&&G.tap.od;g.push(hit('inst','od',t?`<rect x="0" y="310" width="80" height="90" fill="transparent"/><line x1="46" y1="350" x2="76" y2="350" stroke="#555" stroke-width="3"/><rect x="14" y="324" width="40" height="52" rx="6" fill="#2a2f33" class="hl"/><rect x="18" y="330" width="32" height="22" rx="2" fill="#b9d3a0"/>${T(34,346,r1(t.v).toFixed(1),10,700,'middle','#1a2a12')}${T(34,368,'°F AIR',7,700,'middle','#cfd6da')}${T(34,390,tapAgo('od'),8,600,'middle','#33414a')}`:`<rect x="0" y="310" width="80" height="80" fill="transparent"/><rect x="14" y="326" width="40" height="48" rx="6" fill="transparent" stroke="#888" stroke-dasharray="4 3" class="hl"/>${T(34,348,'tap',9,700,'middle','#4d5a63')}${T(34,360,'air in',8,600,'middle','#4d5a63')}`,t?'Outdoor air: tap for a fresh reading':'Tap to take the temperature of the air going into the outdoor coil'))}
- // ---- indoor air handler
- g.push(`<rect x="820" y="30" width="96" height="40" fill="#c9ccce" stroke="#888"/>`);
- g.push(`<rect x="782" y="66" width="172" height="464" rx="4" fill="#e4e6e7" stroke="#8a9196" stroke-width="2"/>`);
- g.push(`<rect x="796" y="82" width="144" height="200" fill="#f8f8f6" stroke="#8a9196"/>`);
- // A-coil
- g.push(`<path d="M806 262 L 868 96 L 930 262 L 916 262 L 868 128 L 820 262 Z" fill="url(#coilfin)" stroke="#7b8286"/>`);
- g.push(`<rect x="800" y="262" width="136" height="8" fill="#8a9196"/>`);
- // distributor and metering device
- g.push(`<path d="M868 252 l-30 -40 M868 252 l-18 -50 M868 252 l18 -50 M868 252 l30 -40" stroke="${CU}" stroke-width="2" fill="none"/>`);
- g.push(`<rect x="860" y="244" width="16" height="16" rx="3" fill="#c9a85a" stroke="#6b5a2e"/>`);
- if(G.meter==='piston'){g.push(`<rect x="850" y="258" width="36" height="12" rx="2" fill="#c9a85a" stroke="#6b5a2e"/>`,T(868,298,'PISTON (fixed orifice)',9,700))}
- else{g.push(`<rect x="848" y="256" width="40" height="18" rx="4" fill="#c9a85a" stroke="#6b5a2e"/><circle cx="868" cy="250" r="7" fill="#b69442" stroke="#6b5a2e"/>`);
-  g.push(`<path d="M868 243 C 868 220, 820 230, 812 214" stroke="#9c7b3a" stroke-width="1.5" fill="none"/><rect x="800" y="208" width="22" height="7" rx="3" fill="#b69442" stroke="#6b5a2e"/>`,T(868,298,'TXV (non-adjustable)',9,700))}
- // coil connections
- g.push(pipe([[782,228],[810,228],[810,214]],8,CU),pipe([[782,272],[840,272],[850,264]],4,CU));
- if((G.ice||0)>0.03||G.slFrost){const f=G.ice||0;g.push(`<g pointer-events="none"><path d="M868 252 l-30 -40 M868 252 l-18 -50 M868 252 l18 -50 M868 252 l30 -40" stroke="#f2f8fc" stroke-width="3.5" opacity="${Math.min(1,f/0.15)}" fill="none"/>${f>0.2?`<path d="M806 262 L 868 96 L 930 262 L 916 262 L 868 128 L 820 262 Z" fill="#eef6fb" opacity="${Math.min(0.9,(f-0.2)*1.3)}"/>`:''}${G.slFrost?`<path d="M782 228 L810 228 L810 214" stroke="#f2f8fc" stroke-width="10" fill="none" opacity=".9"/>`:''}</g>`)}
- // v8.4: say it in words too, for as long as the frost lasts
- if((G.ice||0)>0.03)g.push(`<g pointer-events="none"><rect x="812" y="70" width="112" height="18" rx="4" fill="#eef6fb" stroke="#2d5f7a"/>${T(868,83,(G.ice||0)>0.6?'ICED COIL':'FROST ON COIL',9.5,700,'middle','#2d5f7a')}</g>`);
+ // probe thermometer: two pipe clamps, read live
+ {const rd=k=>G.tap&&G.tap[k]?r1(G.tap[k].v).toFixed(1)+'°F':G.tapP&&G.tapP[k]!=null?' ...':'--.-';
+  g.push(hit('zoom','T',`<rect x="378" y="106" width="124" height="108" fill="transparent"/>`+meterBox(384,128,112,72,'PROBE THERMOMETER',[`T1 SUCT ${rd('cs')}`,`T2 LIQ  ${rd('cl')}`],11.5)+`<circle cx="430" cy="203" r="3" fill="#111"/><circle cx="452" cy="203" r="3" fill="#111"/>`,'Probe thermometer: see it close up'))}
+ // outdoor air: a probe in the air going into the coil
+ {const t=G.tap&&G.tap.od,pd=G.tapP&&G.tapP.od!=null;g.push(hit('inst','od',`<rect x="0" y="300" width="84" height="104" fill="transparent"/>`+(t||pd?`<line x1="50" y1="352" x2="78" y2="352" stroke="#8a9196" stroke-width="3" stroke-linecap="round"/>`+meterBox(12,320,40,62,'AIR °F',[t?r1(t.v).toFixed(1):'...'],10):`<rect x="14" y="326" width="40" height="48" rx="6" fill="transparent" stroke="#888" stroke-dasharray="4 3" class="hl"/>${T(34,348,'probe',9,700,'middle','#4d5a63')}${T(34,360,'air in',8,600,'middle','#4d5a63')}`),t?'Outdoor air probe: reads live':'Put a probe in the air going into the outdoor coil'))}
+ // ---- indoor: upflow air handler with a cased coil, supply plenum and trunk, return drop
+ g.push(`<rect x="690" y="30" width="310" height="40" fill="url(#galv)" stroke="#7d868b"/>${[740,800,860,930].map(x=>`<line x1="${x}" y1="30" x2="${x}" y2="70" stroke="#8f979c"/>`).join('')}`,T(760,46,'SUPPLY TRUNK',8.5,700,'middle','#4d5a63'));
+ g.push(`<path d="M846 150 L846 92 L838 70 L934 70 L926 92 L926 150 Z" fill="url(#galv)" stroke="#7d868b"/>`);
+ g.push(`<rect x="950" y="70" width="42" height="458" fill="url(#galv)" stroke="#7d868b"/>${[140,230,320,410].map(y=>`<line x1="950" y1="${y}" x2="992" y2="${y}" stroke="#8f979c"/>`).join('')}`,`<text x="971" y="300" font-size="8.5" font-weight="700" fill="#4d5a63" font-family="Barlow" text-anchor="middle" transform="rotate(-90 971 300)">RETURN DROP</text>`);
+ g.push(`<rect x="830" y="470" width="162" height="126" fill="url(#galv)" stroke="#7d868b"/><rect x="838" y="474" width="92" height="7" fill="#d8d3b8" stroke="#8a8360"/>`,T(884,492,'FILTER',8,700,'middle','#4d5a63'));
+ if(G.fault==='air')g.push(`<rect x="838" y="474" width="92" height="7" fill="#6b6152" pointer-events="none"/>`);
+ // cased coil with a cutaway
+ g.push(`<rect x="836" y="150" width="96" height="140" rx="3" fill="#e4e6e7" stroke="#8a9196" stroke-width="1.5"/><rect x="846" y="160" width="76" height="122" fill="#f8f8f6" stroke="#8a9196"/>`);
+ g.push(`<path d="M851 276 L 884 168 L 917 276 L 909 276 L 884 190 L 859 276 Z" fill="url(#coilfin)" stroke="#7b8286"/><rect x="848" y="276" width="72" height="5" fill="#8a9196"/>`);
+ g.push(`<path d="M884 266 l-18 -26 M884 266 l-10 -32 M884 266 l10 -32 M884 266 l18 -26" stroke="${CU}" stroke-width="1.6" fill="none"/><rect x="878" y="260" width="12" height="12" rx="2" fill="#c9a85a" stroke="#6b5a2e"/>`);
+ g.push(pipe([[846,232],[862,232],[870,214]],6,CU),pipe([[846,268],[876,268]],3,CU));
+ if(G.meter==='piston')g.push(`<rect x="870" y="270" width="28" height="9" rx="2" fill="#c9a85a" stroke="#6b5a2e"/>`,T(884,302,'PISTON',8.5,700,'middle','#33414a'));
+ else g.push(`<rect x="868" y="268" width="32" height="12" rx="3" fill="#c9a85a" stroke="#6b5a2e"/><circle cx="884" cy="264" r="5" fill="#b69442" stroke="#6b5a2e"/><path d="M884 259 C 884 246, 862 250, 856 238" stroke="#9c7b3a" stroke-width="1.2" fill="none"/><rect x="850" y="235" width="14" height="5" rx="2" fill="#b69442" stroke="#6b5a2e"/>`,T(884,302,'TXV',8.5,700,'middle','#33414a'));
+ if((G.ice||0)>0.03||G.slFrost){const f=G.ice||0;g.push(`<g pointer-events="none"><path d="M884 266 l-18 -26 M884 266 l-10 -32 M884 266 l10 -32 M884 266 l18 -26" stroke="#f2f8fc" stroke-width="3" opacity="${Math.min(1,f/0.15)}" fill="none"/>${f>0.2?`<path d="M851 276 L 884 168 L 917 276 L 909 276 L 884 190 L 859 276 Z" fill="#eef6fb" opacity="${Math.min(0.9,(f-0.2)*1.3)}"/>`:''}${G.slFrost?`<path d="M700 232 L846 232" stroke="#f2f8fc" stroke-width="12" fill="none" opacity=".9"/>`:''}</g>`)}
+ if((G.ice||0)>0.03)g.push(`<g pointer-events="none"><rect x="840" y="134" width="88" height="15" rx="4" fill="#eef6fb" stroke="#2d5f7a"/>${T(884,145,(G.ice||0)>0.6?'ICED COIL':'FROST ON COIL',8.5,700,'middle','#2d5f7a')}</g>`);
  if(G.slFrost)g.push(`<g pointer-events="none">${pipe([[372,470],[470,470]],16,'#f2f8fc',.85)}</g>`,T(421,500,'frosted line',9,700,'middle','#2d5f7a'));
- // blower section and return
- g.push(`<rect x="796" y="304" width="144" height="128" fill="#d6d9db" stroke="#8a9196"/><circle cx="868" cy="368" r="40" fill="#b9bec1" stroke="#7b8286"/>`);
- if(run)g.push(`<g class="spin" style="transform-origin:868px 368px">${[0,1,2,3,4,5].map(i=>`<line x1="868" y1="368" x2="${868+Math.cos(i)*36}" y2="${368+Math.sin(i)*36}" stroke="#6b7276" stroke-width="5"/>`).join('')}</g>`);
- g.push(`<rect x="796" y="444" width="144" height="72" fill="url(#grille)" stroke="#8a9196"/>`,T(868,528,'RETURN AIR',9.5,700,'middle','#4d5a63'));
- if(G.fault==='air')g.push(`<rect x="796" y="444" width="144" height="72" fill="#6b6152" opacity=".22" pointer-events="none"/>`);
- if(run)g.push(`<path d="M868 22 v-14" stroke="#7cc4ef" stroke-width="4" marker-end="" class="pulse"/>`);
- {const t=G.tap&&G.tap.ps;g.push(hit('inst','ps',`<rect x="824" y="440" width="88" height="80" fill="transparent"/>`+(t?`<rect x="830" y="452" width="76" height="56" rx="8" fill="#2a2f33" class="hl"/><rect x="836" y="458" width="64" height="32" rx="3" fill="#b9d3a0"/>${T(868,471,`DB ${r1(t.db).toFixed(1)}°F`,9.5,700,'middle','#1a2a12')}${T(868,485,`WB ${r1(t.wb).toFixed(1)}°F`,9.5,700,'middle','#1a2a12')}${T(868,502,'PSYCHROMETER',7,700,'middle','#cfd6da')}${T(868,519,tapAgo('ps'),8,600,'middle','#4d5a63')}`:`<rect x="830" y="452" width="76" height="56" rx="8" fill="transparent" stroke="#888" stroke-dasharray="4 3" class="hl"/>${T(868,478,'tap: return air',9,700,'middle','#4d5a63')}${T(868,492,'psychrometer',8,600,'middle','#4d5a63')}`),t?'Return air: tap for a fresh reading':'Tap to take the return air dry bulb and wet bulb'))}
- {const t=G.tap&&G.tap.sp;g.push(hit('inst','sp',`<rect x="914" y="8" width="86" height="80" fill="transparent"/>`+(t?`<line x1="916" y1="50" x2="930" y2="50" stroke="#555" stroke-width="3"/><rect x="928" y="22" width="56" height="54" rx="6" fill="#2a2f33" class="hl"/><rect x="932" y="28" width="48" height="22" rx="2" fill="#b9d3a0"/>${T(956,44,r1(t.v).toFixed(1),10,700,'middle','#1a2a12')}${T(956,66,'SUPPLY °F',7,700,'middle','#cfd6da')}${T(956,86,tapAgo('sp'),8,600,'middle','#4d5a63')}`:`<rect x="928" y="22" width="56" height="54" rx="6" fill="transparent" stroke="#888" stroke-dasharray="4 3" class="hl"/>${T(956,46,'tap:',9,700,'middle','#4d5a63')}${T(956,58,'supply',9,600,'middle','#4d5a63')}`),t?'Supply air: tap for a fresh reading':'Tap to take the supply air temperature'))}
- // thermostat
- g.push(hit('tstat','',`<rect x="680" y="86" width="92" height="98" fill="transparent"/><rect x="702" y="96" width="60" height="78" rx="8" fill="#f8f8f6" stroke="#8a9196" stroke-width="2" class="hl"/><rect x="710" y="106" width="44" height="30" rx="3" fill="${run?'#cfe6f4':'#ddd'}"/>${T(732,126,run?'COOL':'OFF',13,700,'middle',run?'#0076B6':'#666')}${T(732,160,'tap',9,600,'middle','#888')}`,run?'Thermostat: set to OFF':'Thermostat: set to COOL'));
- // ---- scale and cylinder
- g.push(`<rect x="418" y="598" width="124" height="12" rx="3" fill="#2a2f33"/><rect x="424" y="608" width="112" height="31" rx="4" fill="#2a2f33"/><rect x="429" y="611" width="66" height="25" rx="2" fill="#b9d3a0"/>`);
- g.push(T(462,622,`${(scaleShow()).toFixed(2)} lb`,10,700,'middle','#1a2a12'),T(462,633,lbOzS(scaleShow()),8.5,700,'middle','#1a2a12'));
- g.push(hit('zero','',`<rect x="478" y="594" width="78" height="58" fill="transparent"/><rect x="499" y="613" width="33" height="20" rx="3" fill="#f2c230" stroke="#111" class="hl"/>${T(515.5,627,'ZERO',8.5,700)}`,'Zero the scale'));
- const inv=G.cyl.inv;
- if(!inv){g.push(`<rect x="446" y="492" width="68" height="106" rx="20" fill="url(#cyl)" stroke="#6f6c64"/><rect x="446" y="520" width="68" height="38" fill="#e3a3ab" opacity=".9"/>${A2L()?'<rect x="452" y="494" width="56" height="10" rx="3" fill="#c8102e"/>':''}${T(480,543,RN(),12,700,'middle','#5a1d26')}<rect x="458" y="478" width="44" height="14" rx="4" fill="none" stroke="#6f6c64" stroke-width="3"/>`);
-  g.push(hit('knob','C',`<rect x="473" y="466" width="14" height="14" fill="#c9a85a" stroke="#6b5a2e"/><circle cx="480" cy="462" r="7" fill="${G.cyl.open?'#1f7a3d':'#555'}" stroke="#111" class="hl"/>`,'Cylinder valve: pick closed, cracked or open'))}
- else{g.push(`<rect x="446" y="478" width="68" height="104" rx="20" fill="url(#cyl)" stroke="#6f6c64"/><rect x="446" y="512" width="68" height="38" fill="#e3a3ab" opacity=".9"/>${A2L()?'<rect x="452" y="568" width="56" height="10" rx="3" fill="#c8102e"/>':''}${T(480,535,RN(),12,700,'middle','#5a1d26')}${T(480,546,'↓ liquid',8,700,'middle','#5a1d26')}<rect x="456" y="580" width="48" height="18" rx="4" fill="none" stroke="#6f6c64" stroke-width="3"/>`);
-  g.push(hit('knob','C',`<rect x="473" y="582" width="14" height="12" fill="#c9a85a" stroke="#6b5a2e"/><circle cx="${494}" cy="${590}" r="7" fill="${G.cyl.open?'#1f7a3d':'#555'}" stroke="#111" class="hl"/>`,'Cylinder valve: pick closed, cracked or open'))}
- if(G.cyl.open){const st=G.cyl.crk?'CRACKED':'OPEN',w=st.length*6.6+8,y=468-(inv?0:14);g.push(`<rect x="${480-w/2}" y="${y-10}" width="${w}" height="13" rx="3" fill="#f8f8f6" stroke="#8a9196" stroke-width=".8" pointer-events="none"/>`,T(480,y,st,9,700,'middle','#1f7a3d'))}
- // recovery machine
- g.push(`<rect x="556" y="520" width="94" height="80" rx="6" fill="#30363a" stroke="#111"/><rect x="566" y="528" width="74" height="16" rx="2" fill="#f2c230"/>${T(603,540,'RECOVERY',10,700)}<rect x="582" y="${PT.rec[1]-2}" width="12" height="8" fill="#c9a85a" stroke="#6b5a2e"/>`);
- g.push(hit('rpow','',`<rect x="587" y="534" width="78" height="78" fill="transparent"/><rect x="612" y="558" width="28" height="30" rx="4" fill="${G.rec.on?'#1f7a3d':'#555'}" stroke="#111" class="hl"/>${T(626,577,G.rec.on?'ON':'OFF',9,700,'middle','#fff')}`,G.rec.on?'Turn the recovery machine off':'Turn the recovery machine on'));
- g.push(T(588,568,'IN',9,700,'middle','#fff'),T(588,590,`${r1(G.rec.oz)} oz`,8.5,600,'middle','#cfd6da'));
+ // condensate drain to the floor drain
+ g.push(`<path d="M932 276 h10 v300 h-24" fill="none" stroke="#f4f4f0" stroke-width="5"/><path d="M932 276 h10 v300 h-24" fill="none" stroke="#b9bcbd" stroke-width="1"/>`);
+ // blower section with a cutaway (the wheel itself is on the animation layer)
+ g.push(`<rect x="836" y="290" width="96" height="180" rx="3" fill="#e4e6e7" stroke="#8a9196" stroke-width="1.5"/><rect x="846" y="302" width="76" height="140" fill="#d6d9db" stroke="#8a9196"/><path d="M884 330 a 36 36 0 1 1 -32 52 l -4 24 h 18 l 0 -12" fill="#b9bec1" stroke="#7b8286"/>`,T(884,460,'BLOWER',8,700,'middle','#4d5a63'));
+ // return air: psychrometer at the return box, supply air probe in the plenum
+ {const t=G.tap&&G.tap.ps,pd=G.tapP&&G.tapP.ps!=null;g.push(hit('inst','ps',`<rect x="836" y="500" width="100" height="92" fill="transparent"/>`+(t||pd?`<line x1="884" y1="506" x2="884" y2="490" stroke="#555" stroke-width="2"/>`+meterBox(844,508,82,62,'PSYCHROMETER',t?[`DB ${r1(t.db).toFixed(1)}`,`WB ${r1(t.wb).toFixed(1)}`]:['...'],10):`<rect x="846" y="508" width="76" height="60" rx="8" fill="transparent" stroke="#888" stroke-dasharray="4 3" class="hl"/>${T(884,532,'probe:',9,700,'middle','#4d5a63')}${T(884,546,'return air',8.5,600,'middle','#4d5a63')}`),t?'Return air psychrometer: reads live':'Put the psychrometer in the return air'))}
+ {const t=G.tap&&G.tap.sp,pd=G.tapP&&G.tapP.sp!=null;g.push(hit('inst','sp',`<rect x="752" y="76" width="96" height="76" fill="transparent"/>`+(t||pd?`<line x1="818" y1="112" x2="850" y2="112" stroke="#555" stroke-width="2"/>`+meterBox(760,84,58,58,'SUPPLY °F',[t?r1(t.v).toFixed(1):'...'],10):`<rect x="762" y="86" width="56" height="54" rx="6" fill="transparent" stroke="#888" stroke-dasharray="4 3" class="hl"/>${T(790,108,'probe:',9,700,'middle','#4d5a63')}${T(790,120,'supply',9,600,'middle','#4d5a63')}`),t?'Supply air probe: reads live':'Put a probe in the supply air'))}
+ // thermostat on the stair wall
+ g.push(hit('tstat','',`<rect x="740" y="330" width="84" height="98" fill="transparent"/><rect x="752" y="338" width="60" height="78" rx="8" fill="#f8f8f6" stroke="#8a9196" stroke-width="2" class="hl"/><rect x="760" y="348" width="44" height="30" rx="3" fill="${run?'#cfe6f4':'#ddd'}"/>${T(782,368,run?'COOL':'OFF',13,700,'middle',run?'#0076B6':'#666')}${T(782,402,'thermostat',8.5,600,'middle','#888')}`,run?'Thermostat: set to OFF':'Thermostat: set to COOL'));
+ // ---- the cylinder on its scale and the recovery machine, where the student put them (back to front)
+ const inv=G.cyl.inv,[cx,cy]=pOff('C'),[rx,ry]=pOff('R');
+ const cylArt=()=>{const a=[];
+  a.push(`<g transform="translate(${G.place.C[0]} ${G.place.C[1]}) scale(${CS}) translate(-480 -639)"><rect x="418" y="598" width="124" height="12" rx="3" fill="#2a2f33"/><rect x="424" y="608" width="112" height="31" rx="4" fill="#2a2f33"/><rect x="429" y="611" width="66" height="25" rx="2" fill="#b9d3a0"/>`+T(462,622,`${(scaleShow()).toFixed(2)} lb`,10,700,'middle','#1a2a12')+T(462,633,lbOzS(scaleShow()),8.5,700,'middle','#1a2a12'));
+  a.push(hit('zero','',`<rect x="478" y="594" width="78" height="58" fill="transparent"/><rect x="499" y="613" width="33" height="20" rx="3" fill="#f2c230" stroke="#111" class="hl"/>${T(515.5,627,'ZERO',8.5,700)}`,'Zero the scale'));
+  if(!inv){a.push(`<rect x="446" y="492" width="68" height="106" rx="20" fill="url(#cyl)" stroke="#6f6c64"/><rect x="446" y="520" width="68" height="38" fill="#e3a3ab" opacity=".9"/>${A2L()?'<rect x="452" y="494" width="56" height="10" rx="3" fill="#c8102e"/>':''}${T(480,543,RN(),12,700,'middle','#5a1d26')}<rect x="458" y="478" width="44" height="14" rx="4" fill="none" stroke="#6f6c64" stroke-width="3"/>`);
+   a.push(hit('knob','C',`<rect x="473" y="466" width="14" height="14" fill="#c9a85a" stroke="#6b5a2e"/><circle cx="480" cy="462" r="7" fill="${G.cyl.open?'#1f7a3d':'#555'}" stroke="#111" class="hl"/>`,'Cylinder valve: pick closed, cracked or open'))}
+  else{a.push(`<rect x="446" y="478" width="68" height="104" rx="20" fill="url(#cyl)" stroke="#6f6c64"/><rect x="446" y="512" width="68" height="38" fill="#e3a3ab" opacity=".9"/>${A2L()?'<rect x="452" y="568" width="56" height="10" rx="3" fill="#c8102e"/>':''}${T(480,535,RN(),12,700,'middle','#5a1d26')}${T(480,546,'↓ liquid',8,700,'middle','#5a1d26')}<rect x="456" y="580" width="48" height="18" rx="4" fill="none" stroke="#6f6c64" stroke-width="3"/>`);
+   a.push(hit('knob','C',`<rect x="473" y="582" width="14" height="12" fill="#c9a85a" stroke="#6b5a2e"/><circle cx="${494}" cy="${590}" r="7" fill="${G.cyl.open?'#1f7a3d':'#555'}" stroke="#111" class="hl"/>`,'Cylinder valve: pick closed, cracked or open'))}
+  if(G.cyl.open){const st=G.cyl.crk?'CRACKED':'OPEN',w=st.length*6.6+8,y=468-(inv?0:14);a.push(`<rect x="${480-w/2}" y="${y-10}" width="${w}" height="13" rx="3" fill="#f8f8f6" stroke="#8a9196" stroke-width=".8" pointer-events="none"/>`,T(480,y,st,9,700,'middle','#1f7a3d'))}
+  a.push('</g>');return a.join('')};
+ const recArt=()=>`<g transform="translate(${rx} ${ry})"><rect x="556" y="520" width="94" height="80" rx="6" fill="#30363a" stroke="#111"/><rect x="566" y="528" width="74" height="16" rx="2" fill="#f2c230"/>${T(603,540,'RECOVERY',10,700)}<rect x="582" y="${PT.rec[1]-2}" width="12" height="8" fill="#c9a85a" stroke="#6b5a2e"/>`+
+  hit('rpow','',`<rect x="587" y="534" width="78" height="78" fill="transparent"/><rect x="612" y="558" width="28" height="30" rx="4" fill="${G.rec.on?'#1f7a3d':'#555'}" stroke="#111" class="hl"/>${T(626,577,G.rec.on?'ON':'OFF',9,700,'middle','#fff')}`,G.rec.on?'Turn the recovery machine off':'Turn the recovery machine on')+T(588,568,'IN',9,700,'middle','#fff')+T(588,590,`${r1(G.rec.oz)} oz`,8.5,600,'middle','#cfd6da')+'</g>';
+ const objs=[];if(out('C'))objs.push([G.place.C[1],cylArt]);if(out('R'))objs.push([G.place.R[1]-30,recArt]);objs.sort((a,b)=>a[0]-b[0]);for(const o of objs)g.push(o[1]());
  // ---- charging hose: port end (ball valve) on a tee, supply end on the cylinder or recovery machine
- const yF=F.chg||F.back||F.rec||F.ventS,pe=hoseEnd(),yEnd=G.hose.Y==='cyl'?(inv?[473,590]:PT.cylUp):G.hose.Y==='rec'?PT.rec:PT.yPark;
+ const yF=F.chg||F.back||F.rec||F.ventS,pe=hoseEnd(),yEnd=G.hose.Y==='cyl'?(inv?cylPt(473,590):cylPt(PT.cylUp[0],PT.cylUp[1])):G.hose.Y==='rec'?[PT.rec[0]+rx,PT.rec[1]+ry]:PT.yPark;
  if(G.hose.P==='park'&&G.hose.Y==='park')g.push(`<g pointer-events="none"><ellipse cx="420" cy="566" rx="22" ry="9" fill="none" stroke="#222" stroke-width="7"/><ellipse cx="420" cy="566" rx="22" ry="9" fill="none" stroke="#e0b000" stroke-width="5"/></g>`,T(420,590,'charging hose',8.5,700,'middle','#33414a'));
- else{g.push(`<g pointer-events="none">${hoseP(bez(pe,yEnd,G.hose.Y==='cyl'?(inv?60:40):G.hose.Y==='rec'?60:50),'#e0b000',yF||!!(F.hin||F.hrec||F.hfill))}</g>`);
+ else{const sag=G.hose.Y==='cyl'?(inv?60:40):G.hose.Y==='rec'?60:50;g.push(`<g pointer-events="none">${hoseP(bez(pe,yEnd,sag),'#e0b000',yF||!!(F.hin||F.hrec||F.hfill))}</g>`);
   if((G.hoz||0)>0.05)g.push(`<rect x="300" y="504" width="134" height="16" rx="4" fill="#fff8dc" stroke="#b08a00" stroke-width=".8" pointer-events="none"/>`,T(367,516,`liquid in hose ~${r1(G.hoz).toFixed(1)} oz`,9,700,'middle','#6b5000'));
   if(G.hose.Y==='park')g.push(`<circle cx="${PT.yPark[0]}" cy="${PT.yPark[1]}" r="5" fill="#e0b000" stroke="#111" pointer-events="none"/>`)}
  // cylinder valve: a larger target above the hose
- g.push(hit('knob','C',G.cyl.inv?`<rect x="443" y="542" width="76" height="60" fill="transparent"/>`:`<rect x="442" y="424" width="34" height="76" fill="transparent"/>`,'Cylinder valve: pick closed, cracked or open'));
- // ---- tap spots on the line set, near the service valves (drawn after the cylinder valve so a tap wins; Debugging v8.18 B)
- g.push(tapSpot('cs',PT.tapS,G.tap&&G.tap.cs?'Suction line: tap for a fresh temperature':'Tap the suction line, 4 to 6 in. from the service valve, to take its temperature'),tapSpot('cl',PT.tapL,G.tap&&G.tap.cl?'Liquid line: tap for a fresh temperature':'Tap the liquid line at the service valve to take its temperature'));
+ if(out('C'))g.push(`<g transform="translate(${G.place.C[0]} ${G.place.C[1]}) scale(${CS}) translate(-480 -639)">`+hit('knob','C',G.cyl.inv?`<rect x="443" y="542" width="76" height="60" fill="transparent"/>`:`<rect x="442" y="455" width="34" height="45" fill="transparent"/>`,'Cylinder valve: pick closed, cracked or open')+'</g>');
+ // ---- pipe clamps on the line set, near the service valves (drawn after the cylinder valve so a tap wins)
+ g.push(tapSpot('cs',PT.tapS,G.tap&&G.tap.cs?'Suction line clamp: reads live':'Put a pipe clamp on the suction line, 4 to 6 in. from the service valve'),tapSpot('cl',PT.tapL,G.tap&&G.tap.cl?'Liquid line clamp: reads live':'Put a pipe clamp on the liquid line at the service valve'));
  // ---- stubby gauges on flare tees
  const stem=(on,pts,col)=>on?pipe(pts,5,'#c9a85a',.3):'';
  g.push(stem(G.hose.B,[PT.sucPort,[366,440],[372,436],[412,398]]),stem(G.hose.R,[PT.liqPort,[362,350]]));
@@ -1254,17 +1291,28 @@ function draw(){const g=[],M=meas(),gg=gauges(),F=G.fl||{},run=G.run||!!(G.hps&&
  const ghost=(c,r,lab)=>`<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="transparent" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4" class="hl"/>${T(c[0],c[1]-2,lab,8.5,700,'middle','#4d5a63')}${T(c[0],c[1]+10,'stubby',8,600,'middle','#4d5a63')}`;
  g.push(G.hose.B?hit('zoom','L',gauge(PT.gL[0],PT.gL[1],28,gg.L,'lo','Low','#1f6fd1',ZM.k>=1.8),'Low-side stubby gauge: see it close up'):hit('hoseB','',ghost(PT.gL,28,'low'),'Put the low stubby gauge on the suction service port'));
  g.push(G.hose.R?hit('zoom','H',gauge(PT.gH[0],PT.gH[1],26,gg.H,'hi','High','#d0342c',ZM.k>=1.8),'High-side stubby gauge: see it close up'):hit('hoseR','',ghost(PT.gH,26,'high'),'Put the high stubby gauge on the liquid service port'));
- // tap the stem to take a stubby gauge off
  if(G.hose.B)g.push(hit('hoseB','',`<path d="M366 446 L372 436 L410 400" stroke="transparent" stroke-width="14" fill="none"/>`,'Take the low stubby gauge off the suction port'));
  if(G.hose.R)g.push(hit('hoseR','',`<path d="M362 409 L362 356" stroke="transparent" stroke-width="14" fill="none"/>`,'Take the high stubby gauge off the liquid port'));
  // ---- the hose ball valve at its port end (or the purge, with Purge hose picked)
  if(!(G.hose.P==='park'&&G.hose.Y==='park')){const a=G.hose.P==='park'?0:kAmt(G.hose.P),[ex,ey]=pe,tl=G.tool==='crack';
   g.push(`<g pointer-events="none"><rect x="${ex-1}" y="${ey-6}" width="14" height="12" rx="2" fill="#c9a85a" stroke="#6b5a2e"/><rect x="${ex+3}" y="${ey-6-14}" width="5" height="14" rx="2" fill="#f2c230" stroke="#111" transform="rotate(${-90+a*90} ${ex+5.5} ${ey-6})"/></g>`);
-  // valve state on a light backing: right of the suction tee, left of the liquid tee (clear of the low gauge)
   if(G.hose.P!=='park'){const st=G.kv[G.hose.P].toUpperCase(),w=st.length*6.6+8,lx=G.hose.P==='L'?ex+26:ex-30-w;g.push(`<rect x="${lx}" y="${ey-6}" width="${w}" height="14" rx="3" fill="#f8f8f6" stroke="#8a9196" stroke-width=".8" pointer-events="none"/>`,T(lx+w/2,ey+5,st,9,700,'middle','#1C2023'))}
   if(tl)g.push(hit('crack','C',`<rect x="${ex-20}" y="${ey-28}" width="52" height="56" fill="transparent"/><rect x="${ex-2}" y="${ey-8}" width="18" height="16" rx="3" fill="transparent" stroke="#f2c230" stroke-width="3" class="hl"/>`,'Purge the charging hose at its port end'));
   else if(G.hose.P!=='park')g.push(hit('knob',G.hose.P,`<rect x="${ex-14}" y="${ey-26}" width="44" height="44" fill="transparent"/><rect x="${ex-2}" y="${ey-8}" width="18" height="16" rx="3" fill="transparent" stroke="#6b5a2e" class="hl"/>`,'Charging hose ball valve: pick closed or open'))}
+ // ---- placing: the grass beside the outdoor unit takes the tap
+ if(G.placing){const b=PLBOX[G.placing];g.push(hit('grass',G.placing,`<rect x="386" y="540" width="272" height="112" fill="#fffbe6" fill-opacity=".25" stroke="#f2c230" stroke-width="3" stroke-dasharray="8 6" class="hl"/>`+T(522,566,`Tap here to set down the ${G.placing==='C'?'cylinder':'recovery machine'}`,11,700,'middle','#1C2023'),'Set it down here'))}
  return g.join('')}
+/* v8.21 (Bryan): moving parts live on their own layer, rebuilt only when what moves changes, so the motion runs smooth */
+let ANIMK='';function animSet(){if(!G)return;const run=!!G.run,k=[run,G.fault==='air'?1:0].join();if(k===ANIMK)return;ANIMK=k;
+ const sp=run?'spin':'',blades=n=>[...Array(n)].map((_,i)=>i*360/n);
+ let s=`<g transform="translate(201 197) scale(1 .075)"><g class="${run?'spinf':''}">${blades(4).map(a=>`<path d="M0 0 C 30 -30, 90 -40, 106 -8 C 80 4, 30 10, 0 0 Z" fill="#4a5257" transform="rotate(${a})"/>`).join('')}<circle r="14" fill="#1C2023"/></g></g>`;
+ s+=`<g opacity=".7">${[0,1,2,3,4].map(i=>`<ellipse cx="201" cy="198" rx="${24*i+20}" ry="${(24*i+20)*.075}" fill="none" stroke="#5b6367" stroke-width="1"/>`).join('')}</g>`;
+ if(run){s+=`<g filter="url(#shim)"><path d="M100 192 Q 201 160 302 192 L 290 120 Q 201 92 112 120 Z" fill="url(#heat)"/></g>`;
+  s+=[0,1,2,3,4].map(i=>`<path d="M${124+i*39} 184 q 6 -10 0 -20 q -6 -10 0 -20" fill="none" stroke="#fff4e2" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" class="rise" style="animation-delay:${(i*.29).toFixed(2)}s"/>`).join('')}
+ // blower wheel behind the cutaway
+ s+=`<g transform="translate(884 366)"><g class="${sp}"><circle r="26" fill="#9aa1a5" stroke="#6b7276"/>${blades(16).map(a=>`<rect x="18" y="-2" width="8" height="4" fill="#5d666b" transform="rotate(${a})"/>`).join('')}<circle r="9" fill="#d6d9db" stroke="#6b7276"/></g></g>`;
+ if(run)s+=`<path d="M720 60 H 1000" stroke="#7cc4ef" stroke-width="3" stroke-dasharray="6 14" class="flow" opacity=".8"/><path d="M971 80 V 520" stroke="#a9b6bd" stroke-width="3" stroke-dasharray="6 14" class="flowd" opacity=".8"/>`;
+ $('anim').innerHTML=s}
 /* magnified scale around the needle: 1 psig (low) or 2 psig (high) ticks, 1°F ticks on the job's refrigerant ring */
 function magStrip(x0,y0,W,v,lo,id){const span=lo?12:24,c=Math.max(v,lo?span*.5:span),ppu=W/(2*span),X=p=>x0+W/2+(p-c)*ppu;
  let s=`<rect x="${x0}" y="${y0}" width="${W}" height="96" rx="6" fill="#fbfbf8" stroke="#777"/><clipPath id="${id}"><rect x="${x0+3}" y="${y0}" width="${W-6}" height="96"/></clipPath><g clip-path="url(#${id})">`;
@@ -1287,19 +1335,19 @@ function drawFx(){if(!G)return'';let s='';const F=G.fl||{};
    else s+=`<path d="M${p[0]} ${p[1]+4} l-16 40 h32 z" fill="#eef4f7" opacity=".85" filter="url(#shim)"/>`}}
  const plume=(x,y,k)=>`<g filter="url(#shim)" opacity=".92"><ellipse cx="${x}" cy="${y}" rx="${46*k}" ry="${30*k}" fill="#eef4f7"/><ellipse cx="${x+30*k}" cy="${y-22*k}" rx="${34*k}" ry="${24*k}" fill="#f6fafc"/><ellipse cx="${x-28*k}" cy="${y-16*k}" rx="${30*k}" ry="${20*k}" fill="#e6eff4"/></g>`;
  if(F.ventS){const p=PT.yPark;s+=plume(p[0],p[1]+10,1.3)}
- if(F.ventC){const p=G.cyl.inv?[480,600]:[480,460];s+=plume(p[0]+24,p[1],1.2)}
+ if(F.ventC){const p=G.cyl.inv?cylPt(480,600):cylPt(480,460);s+=plume(p[0]+24,p[1],1.2)}
  return s}
 
 /* ---------- side panel ---------- */
 const calcShown=()=>G&&(G.mode==='practice'||G.mode==='guided');
-function meters(){const g=gauges(),m=meas(g),pr=G.mode!=='checkoff',cs=calcShown(),tp=G.tap||{},ag=k=>tp[k]?` (tapped ${tapAgo(k)})`:'';
+function meters(){const g=gauges(),m=meas(g),pr=G.mode!=='checkoff',cs=calcShown(),tp=G.tap||{},ag=k=>tp[k]?` (probe ${tapAgo(k)})`:'';
  const L=[];
  if(pr){L.push([G.hose.B?(g.L<0?`${r1(-g.L*2.036)} in.Hg`:`${Math.round(g.L)} psig`):'--','Low side'],[G.hose.R?`${Math.round(g.H)} psig`:'--','High side']);
   if(cs){const st=G.run&&G.runT<120,uo=!G.run;L.push([m.SH!=null?(uo?'unit off':st?'settling':`${Math.max(0,r1(m.SH)).toFixed(1)}°F`):'--',((G.ice||0)>0.03?'Superheat (frost on coil)':'Superheat')+ag('cs')],[m.SC!=null?(uo?'unit off':st?'settling':`${r1(m.SC).toFixed(1)}°F`):'--','Subcooling'+ag('cl')])}
   else L.push([m.Ts!=null?`${r1(m.Ts).toFixed(1)}°F`:'--',((G.ice||0)>0.03?'Suction line (frost on coil)':'Suction line')+ag('cs')],[m.Tl!=null?`${r1(m.Tl).toFixed(1)}°F`:'--','Liquid line'+ag('cl')]);
   L.push(
 [tp.od?`${tp.od.v.toFixed(1)}°F`:'--','Outdoor air'],[tp.ps?`${tp.ps.db}/${tp.ps.wb}°F`:'--','Return DB/WB']);if(G.diag||tp.sp)L.push([tp.sp?`${r1(tp.sp.v).toFixed(1)}°F`:'--','Supply air'+ag('sp')]);}
- L.push([`${scaleShow().toFixed(2)} lb`,`Scale (${lbOzS(scaleShow())})`],[clock(G.runT),'Unit run time'],[G.run?clock(G.t-G.lastChg):'--',`Since last change (wait ${waitMin()} min)`]);
+ L.push(out('C')?[`${scaleShow().toFixed(2)} lb`,`Scale (${lbOzS(scaleShow())})`]:['--','Scale (cylinder in the truck)'],[clock(G.runT),'Unit run time'],[G.run?clock(G.t-G.lastChg):'--',`Since last change (wait ${waitMin()} min)`]);
  $('meters').classList.toggle('many',L.length>9);$('meters').innerHTML=L.map(([v,l])=>`<div class="meter"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
  $('gl').innerHTML=pr?'<span style="color:#1f6fd1">━ Low</span> <span style="color:#d0342c">━ High</span>'+(cs?' <span style="color:#2e7d32">┅ Superheat</span> <span style="color:#7b3fa0">┅ Subcool</span>':''):'';
  $('gcard').hidden=!pr;if(pr)$('gsvg').innerHTML=graphSvg(300,92)}
@@ -1348,7 +1396,7 @@ function jobPanel(){const W=G.ws,pr=G.mode!=='checkoff';
 function checklist(){const s=G.stab=G.U.stab[G.meter],rn=G.U.run[G.meter];return[
  ['Read the job tag',G.tagSeen],
  ['Low stubby gauge on the suction port, high on the liquid port',G.hose.B&&G.hose.R],
- ['Temperatures tapped: suction line, liquid line, outdoor air, return air',G.inst.cs&&G.inst.cl&&G.inst.od&&G.inst.ps],
+ ['Probes on: suction line, liquid line, outdoor air, return air',G.inst.cs&&G.inst.cl&&G.inst.od&&G.inst.ps],
  ['Charging hose purged before any refrigerant goes in',!!(G.pg&&G.pg.Y)],
  ['Unit running in COOL',G.run],
  [`Unit has run at least ${rn} minutes`,G.runT>=rn*60],
@@ -1363,8 +1411,8 @@ function chkPanel(){$('chk').innerHTML=`<ul class="chk">${checklist().map(([t,ok
 function tagShow(){if(!G)return;G.tagSeen=true;const U=G.U,fc=lbOz(G.mref);
  const hist=STORY[G.story](G.L,G);
  $('tagcard').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Job tag</h2><button id="tagx">Got it</button></div>
- <div class="plate"><b>RATING PLATE · SPLIT A/C · ${RN()}${A2L()?' (A2L)':''}</b><table>
- <tr><td>Factory charge</td><td><b>${fc}</b> (${r1(G.mref*16)} oz)</td></tr><tr><td>Charged for</td><td>15 ft of 3/8 in. liquid line</td></tr>
+ <div class="plate np"><div class="nph">DATA PLATE · SPLIT A/C · ${RN()}${A2L()?' (A2L)':''}</div><span class="rv" style="right:8px;bottom:8px"></span><span class="rv" style="left:8px;bottom:8px"></span><table>
+ <tr><td>Refrigerant</td><td><b>${RN()}</b>${A2L()?' (A2L, mildly flammable)':''}</td></tr><tr><td>Factory charge</td><td><b>${fc}</b> (${r1(G.mref*16)} oz)</td></tr><tr><td>Charged for</td><td>15 ft of 3/8 in. liquid line</td></tr>
  ${G.meter==='txv'?`<tr><td>Required subcooling</td><td><b>${U.plate}°F</b>${G.u==='GDM'?' (7 to 9°F)':''}</td></tr>`:''}
  <tr><td>Indoor metering</td><td>${G.meter==='piston'?'Fixed orifice (piston)':'TXV, non-adjustable'}</td></tr>
  <tr><td>Charging instructions</td><td>${esc(U.doc)}</td></tr></table></div>
@@ -1403,13 +1451,14 @@ function tray(){const tb=(id,lab,sel,title)=>`<button class="g ${sel?'sel':''}" 
  t+=ch('tB',G.hose.B,'Low stubby','Low stubby','#1f6fd1','#1f6fd1')+ch('tR',G.hose.R,'High stubby','High stubby','#d0342c','#d0342c');
  t+=ch('tPL',G.hose.P==='L','Hose: suction','Hose → suction','#9a7a00','#c79c00')+ch('tPH',G.hose.P==='H','Hose: liquid','Hose → liquid','#9a7a00','#c79c00');
  t+=ch('tYc',yOnCyl(),'Hose: cylinder','Hose → cylinder','#9a7a00','#c79c00')+ch('tYr',yOnRec(),'Hose: recovery','Hose → recovery','#9a7a00','#c79c00');
+ t+='<span class="sep"></span>'+tb('tgC',out('C')?'Move cylinder':'Get cylinder',G.placing==='C','The cylinder sits on its scale. Then tap the grass where you want it')+tb('tgR',out('R')?'Move recovery':'Get recovery',G.placing==='R','Then tap the grass where you want it');
  t+='<span class="sep"></span>'+tb('tcr','Purge hose',G.tool==='crack','Then press and hold the hose\'s port end')+tb('tfl',G.cyl.inv?'Turn cylinder upright':'Turn cylinder over');
  if(G.mode==='practice'||G.mode==='readings')t+=`<span class="sep"></span><button class="g" id="hintb" title="Show the next step (counted on the report)">Hint</button>`;
  t+=`<span class="sep"></span><button class="g" id="settle" title="Skip ahead to the manufacturer's wait time (job time still counts)">Wait to settle</button><button class="g" id="spd" title="Simulation speed">${spdLabel()}</button><button class="g" id="ff" title="Skip ahead 5 minutes">+5 min</button><span class="grow"></span><button id="fin" class="fin">Finish job</button>`;
  $('tray').innerHTML=t;
  $('tB').onclick=()=>act('hoseB');$('tR').onclick=()=>act('hoseR');$('tPL').onclick=()=>act('hoseP','L');$('tPH').onclick=()=>act('hoseP','H');$('tYc').onclick=()=>act('hoseY','cyl');$('tYr').onclick=()=>act('hoseY','rec');
  $('tcr').onclick=()=>{G.tool=G.tool==='crack'?null:'crack';if(G.tool)say('Press and hold the charging hose\'s port end (the ball valve end). Let go when you see a steady vapor jet.','t');render()};
- $('tfl').onclick=()=>act('flip');$('spd').onclick=()=>{speed=(speed+1)%SPEEDS.length;render()};
+ $('tfl').onclick=()=>act('flip');$('tgC').onclick=()=>act('get','C');$('tgR').onclick=()=>act('get','R');$('spd').onclick=()=>{speed=(speed+1)%SPEEDS.length;render()};
  $('settle').onclick=settleWait;$('ff').onclick=()=>{G.started=true;if(flowing){say('Refrigerant is moving. Close the valves before you skip ahead.','w');return}for(let i=0;i<300;i++)step(1);render()};
  $('fin').onclick=finishAsk;$('drw').onclick=()=>drawer();if($('hintb'))$('hintb').onclick=hint}
 /* v8: fault names in one place. Restriction = plugged liquid-line filter drier (Tomczyk, ACHR News 2017; NIST SP 1087) */
@@ -1470,13 +1519,13 @@ function settleWait(){if(!G||G.done)return;G.started=true;if(flowing){say('Refri
   if(G.lps){say(`Waited ${clock(i+1)}: the low-pressure switch tripped and the unit stopped. Suction fell to ${lpsOf().open} psig. Find out why before you go on.`,'w');render();return}if(G.hps){say(`Waited ${clock(i+1)}: the high-pressure switch tripped and the unit stopped. Head pressure reached ${HPS_OPEN} psig. Find out why before you charge any more.`,'w');render();return}}say(`Waited ${clock(Math.ceil(need))}. The unit has settled (${waitMin()} minutes since the last change or start).${(G.ice||0)>0.03?' Frost is still on the indoor coil, so the readings are not ready for the final check: clear the frost first.':''} Job time counts it.`,(G.ice||0)>0.03?'w':'g');render()}// v8.10 (cycle 8 #7): frost note in the warning color
 function drawer(o){const p=$('panel');p.classList.toggle('open',o===undefined?!p.classList.contains('open'):o)}
 let LASTSAY='';
-function render(){if(!G)return;artSet();$('fx').innerHTML=drawFx();
+function render(){if(!G)return;artSet();animSet();$('fx').innerHTML=drawFx();
  $('sum').textContent=`${G.U.mk} method · ${G.meter==='piston'?'Piston':'TXV'} · ${modeName(G.mode)}${pathStep()} · Job ${G.code.replace(/-/g,'\u2011')}${(G.ice||0)>0.03?' · '+iceWord(1):''}`;
  const sy=$('say')?$('say').textContent:'',sc=$('say')?$('say').className:'say';tray();if(sy){$('say').textContent=sy;$('say').className=sc}
  if(!document.activeElement||!$('job').contains(document.activeElement))jobPanel();chkPanel();meters();
  document.querySelector('[data-tab=chk]').hidden=G.mode==='checkoff';if(G.mode==='checkoff'){const j=document.querySelector('[data-tab=job]');if(j.getAttribute('aria-selected')!=='true')j.click()}
  coachShow();alarmShow()}
-function live(){if(!G)return;{const s=$('say');if(s&&s.classList.contains('fresh')&&performance.now()-SAYT>(s.classList.contains('w')?9000:6000))s.classList.remove('fresh')}if(!$('gzd').hidden)zoomDraw();if(!PD)artSet();$('fx').innerHTML=drawFx();meters();chkPanel();const s=$('spd');if(s)s.textContent=spdLabel();coachShow();alarmShow()}
+function live(){if(!G)return;{const s=$('say');if(s&&s.classList.contains('fresh')&&performance.now()-SAYT>(s.classList.contains('w')?9000:6000))s.classList.remove('fresh')}if(!$('gzd').hidden)zoomDraw();if(!PD)artSet();animSet();$('fx').innerHTML=drawFx();meters();chkPanel();const s=$('spd');if(s)s.textContent=spdLabel();coachShow();alarmShow()}
 /* ---------- alarm: refrigerant escaping or back-feeding right now ---------- */
 let BEEPT=0;
 function beep(f=880,d=.12){if(!AC||!sound)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.045*(SNDLV[SNDM]??1);g.gain.setTargetAtTime(0,AC.currentTime+d,.02);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.1)}catch(e){}}
@@ -1498,11 +1547,13 @@ const flooded=v=>G.meter==='piston'&&v<3.2&&G.tgt>=4.5;
 const STEPS=[[7,'6 to 8 oz','It is well off'],[3,'2 to 4 oz','It is off'],[1.5,'1 to 2 oz','It is close'],[11,'10 to 12 oz','It is far off']];
 function coachStep(){if(!G||G.done)return null;const U=G.U,rm=rightMethod(),W=G.ws,m=meas(),gg=gauges();
  const S=(a,x,why,el,q)=>{if(a==='cylv'){a='knob';x='C'}
+  // v8.21: the cylinder and the recovery machine come out of the truck when the student asks
+  if(a==='hoseY'&&(x==='cyl'||x==='rec')){const k=x==='cyl'?'C':'R',nm=k==='C'?'refrigerant cylinder (on its scale)':'recovery machine';if(!out(k))return G.placing===k?{a:'grass',x:k,why:`Tap the grass beside the outdoor unit where you want the ${nm}.`,el:null,q}:{a:'get',x:k,why:`${why} First get the ${nm} out: tap ${k==='C'?'Get cylinder':'Get recovery machine'}.`,el:'tg'+k,q}}
   // v8.19 (Debugging v8.18 A): with Purge hose picked the ball valve is not drawn, so say how to put the tool down first
   if(a==='knob'&&(x==='L'||x==='H')&&G.tool==='crack')return{a:'',x:'',why:'Tap Purge hose in the tray to put it down, so the hose ball valve shows again. Next: '+why,el:'tcr',q};return{a,x,why,el,q}};
  const rn=U.run[G.meter]*60,stb=U.stab[G.meter]*60,since=G.t-G.lastChg,pg=G.pg||{};
  if(!G.tagSeen)return S('tag','','Read the job tag: the rating plate, the line set length and what happened before you got here.');
- if(tapPend())return S('','','Hold the probe on the spot: it takes a few seconds to read.',null);
+ if(tapPend())return S('','','The probe is settling on the spot: it reads in a few seconds.',null);
  // a charge step already under way: small steps, never a set amount (weigh-in days excepted: that is the method)
  const adding=G.hose.Y==='cyl'&&G.cyl.open&&kOpen('L'),removing=G.hose.Y==='rec'&&G.rec.on&&(kOpen('H')||kOpen('L'));
  // v8.7 (cycle 7 #5, default for Bryan to confirm): on a new install whose tag says nothing was added for a long line set, the coach weighs in the
@@ -1564,7 +1615,7 @@ function coachStep(){if(!G||G.done)return null;const U=G.U,rm=rightMethod(),W=G.
  // v8.6 (Debugging v8.5 M1): every compressor start zeroes the run timer, and the coach waits out the run time after any start
  if(G.runT<rn||G.run&&waitLeft()>0)return S('','',`Let it run ${waitMin()} minutes after the last change or start before you judge the charge (${clock(Math.max(rn-G.runT,waitLeft()))} to go). The Since last change tile shows the same wait. Wait to settle skips ahead.`,'settle');// v8.13 (cycle 9 #2): the same wait the tile uses
  // v8.17: a reading holds what the pipe was when it was tapped: ask for a fresh one after a change, or when it is over 5 minutes old
- for(const k of (G.diag?['cs','cl','sp']:rm==='wt'?[]:[G.meter==='piston'?'cs':'cl']))if(tapStale(k)){const nm={cs:'suction line',cl:'liquid line',sp:'supply air'}[k];return S('inst',k,`Tap the ${nm} for a fresh temperature. ${tapT(k)!=null&&tapT(k)<G.lastChg?'Your last one was taken before the last change or start.':G.tap[k].mv?'Your last one was taken while refrigerant was moving.':tapEarly(k)?'Your last one was taken before the unit settled.':'Your last one is more than 5 minutes old.'} A tap reads the spot once and holds that number.`)}
+ for(const k of (G.diag?['cs','cl','sp']:rm==='wt'?[]:[G.meter==='piston'?'cs':'cl']))if(tapStale(k)){const nm={cs:'suction line',cl:'liquid line',sp:'supply air'}[k];return S('inst',k,`Put a probe on the ${nm}. Once it is on, it reads live.`)}
  // diagnose first: airflow and the condenser before the charge
  if(G.diag){const Ls=G.last,fx=G.fixed||{};
   const offB=(v,t)=>t!=null&&(num(v)==null||Math.abs(num(v)-t)>2);
@@ -1690,8 +1741,9 @@ const pzEnd=e=>{PZ.delete(e.pointerId);if(PZ.size<2)PINCH=null;if(!PZ.size)PAN=n
 $('bench').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const m=svgPt(e.clientX,e.clientY);zoomBy(e.deltaY<0?1.15:1/1.15,m.x,m.y)},{passive:false});
 $('zin').onclick=()=>{if(ZM.k<=1.01){ZM.cx=480;ZM.cy=420;zoomBy(2)}else zoomBy(1.4)};$('zout').onclick=()=>zoomBy(1/1.4);$('zfit').onclick=()=>zoomBy(1/ZM.k);
 /* when zoomed in, bring the coached control into view */
-let ZKEY='';function zoomToHit(a,x){if(ZM.k<=1.01)return;const n=document.querySelector(`#art .hit[data-a="${a}"][data-x="${x||''}"]`);if(!n)return;const b=n.getBBox(),w=1000/ZM.k,h=652/ZM.k,cx=b.x+b.width/2,cy=b.y+b.height/2;if(Math.abs(cx-ZM.cx)>w/2-20||Math.abs(cy-ZM.cy)>h/2-20){ZM.cx=cx;ZM.cy=cy;zoomApply()}}
+let ZKEY='';function zoomToHit(a,x){if(ZM.k<=1.01)return;const n=document.querySelector(`#art .hit[data-a="${a}"][data-x="${x||''}"]`);if(!n)return;const r=n.getBoundingClientRect(),q=svgPt(r.left+r.width/2,r.top+r.height/2),w=1000/ZM.k,h=652/ZM.k,cx=q.x,cy=q.y;if(Math.abs(cx-ZM.cx)>w/2-20||Math.abs(cy-ZM.cy)>h/2-20){ZM.cx=cx;ZM.cy=cy;zoomApply()}}
 $('bench').addEventListener('pointerdown',e=>{if(PINCH)return;const h=e.target.closest('.hit');if(!h||!G||G.done)return;const a=h.dataset.a,x=h.dataset.x;
+ if(a==='grass'){const q=svgPt(e.clientX,e.clientY);PLPT={x:q.x,y:q.y,at:performance.now()}}
  if(a==='crack'){e.preventDefault();crackStart(x);return}PD={a,x,sx:e.clientX,sy:e.clientY,id:e.pointerId}});
 // a press that slides more than 10 px is a swipe, not a tap (touch captures the pointer to the control it started on)
 addEventListener('pointermove',e=>{if(PD&&PD.id===e.pointerId&&Math.hypot(e.clientX-PD.sx,e.clientY-PD.sy)>10)PD=null},true);
@@ -1739,7 +1791,7 @@ else{okC=inRange(ss.SC,.5);why=`Target is ${U.scTxt}. Once settled, this unit ru
   const pr=G.pre||{},wa=G.wsAt||{},
    // v8.9 (Debugging v8.8 L2): say so when the credit came from the first settled value, which the text did not show
    first=k=>{const v0=pr[k+'0'];return v0!=null&&chk(W[k],v0)&&!chk(W[k],Ls[k],fd[k],pr[k])&&!asW(k)?`, and about ${r1(v0)}°F when it first settled`:''},asW=k=>{const a=wa[k],n=num(W[k]);return a&&n!=null&&String(a.v).trim()===String(W[k]).trim()&&Math.abs(n-a.ref)<=2?a:null},chk=(v,...t)=>{const n=num(v);return n!=null&&t.some(x=>x!=null&&Math.abs(n-x)<=2)},fd=G.found||{};
-  its.push(I('Temperature split worked out',chk(W.split,Ls.split,fd.split,pr.split,pr.split0)||!!asW('split'),Ls.split==null?'Return air and supply air were never both tapped, so there was no split to work out.':`Return DB minus supply DB was ${r1(fd.split??pr.split??Ls.split)}°F${fd.split!=null?` before the repair and ${r1(Ls.split)}°F after`:pr.split!=null&&Math.abs(pr.split-Ls.split)>=0.5?` settled before you changed the charge and ${r1(Ls.split)}°F at the end`:''}${first('split')}. You wrote ${W.split||'nothing'}${asW('split')?`, which matched the instruments when you wrote it (${r1(asW('split').ref)}°F at ${clock(asW('split').t)})`:''}.`,'doe','Procedure'));
+  its.push(I('Temperature split worked out',chk(W.split,Ls.split,fd.split,pr.split,pr.split0)||!!asW('split'),Ls.split==null?'Return air and supply air never both had a probe, so there was no split to work out.':`Return DB minus supply DB was ${r1(fd.split??pr.split??Ls.split)}°F${fd.split!=null?` before the repair and ${r1(Ls.split)}°F after`:pr.split!=null&&Math.abs(pr.split-Ls.split)>=0.5?` settled before you changed the charge and ${r1(Ls.split)}°F at the end`:''}${first('split')}. You wrote ${W.split||'nothing'}${asW('split')?`, which matched the instruments when you wrote it (${r1(asW('split').ref)}°F at ${clock(asW('split').t)})`:''}.`,'doe','Procedure'));
   its.push(I('Condenser approach worked out',chk(W.appr,Ls.appr,fd.appr,pr.appr,pr.appr0)||!!asW('appr'),Ls.appr==null?'The high stubby gauge was never on with an outdoor air reading, so there was no approach to work out.':`High-side saturation minus outdoor air was ${r1(fd.appr??pr.appr??Ls.appr)}°F${fd.appr!=null?` before the repair and ${r1(Ls.appr)}°F after`:pr.appr!=null&&Math.abs(pr.appr-Ls.appr)>=0.5?` settled before you changed the charge and ${r1(Ls.appr)}°F at the end`:''}${first('appr')}. You wrote ${W.appr||'nothing'}${asW('appr')?`, which matched the instruments when you wrote it (${r1(asW('appr').ref)}°F at ${clock(asW('appr').t)})`:''}.`,'cool','Procedure'))}
  its.push(I('Right method for this unit and today\'s weather',W.m===rm,W.m===rm?`${methodName(rm)}.`:`The right method was: ${methodName(rm)}.${rm==='wt'?(G.meter==='piston'?' The chart shows a dash (or the indoor or outdoor temperature is out of range) for these conditions.':' Outdoor or indoor temperature is outside the favorable range.'):''}`,U.src,'Critical'));
  its.push(I('No refrigerant vented by mistakes',G.vent<1,G.vent<1?(G.vent>0.05?`${r1(G.vent)} oz got out, under the 1 oz line.`:'Nothing vented.')+((G.hoseVent||0)>0.05?` Separately, ${r1(G.hoseVent)} oz of liquid blew out of the charging hose (see Hose cleared).`:''):`${r1(G.vent)} oz vented. Close the cylinder valve and the hose ball valve before you move the charging hose, and never open the cylinder without a hose on it.`,'vent','Critical'));
@@ -1758,7 +1810,7 @@ else{okC=inRange(ss.SC,.5);why=`Target is ${U.scTxt}. Once settled, this unit ru
  const tgtTrue=rm==='wt'?0.6*(G.L-15):G.tgt,wsT=num(W.tgt);
  its.push(I('Target written down right',wsT!=null&&Math.abs(wsT-tgtTrue)<=1,wsT==null?'No target on the worksheet.':`You wrote ${wsT}. The ${rm==='wt'?'line set adder':'target'} is ${r1(tgtTrue)}${rm==='wt'?' oz':'°F'}.`,U.src,'Procedure'));
  const wsO=num(W.od),wsW=num(W.wb);its.push(I('Outdoor air and return wet bulb recorded',wsO!=null&&wsW!=null&&Math.abs(wsO-G.od)<=1&&Math.abs(wsW-G.wb)<=1,`Outdoor ${G.od}°F, return WB ${G.wb}°F. You wrote ${W.od||'nothing'} and ${W.wb||'nothing'}.`,U.src,'Procedure'));
- if(rm!=='wt'){const mv=(G.meter==='piston'?m.SH:m.SC)??(G.meter==='piston'?Ls.SH:Ls.SC),wm=num(W.meas),tk=G.meter==='piston'?'cs':'cl',tt=tapT(tk),old=tt!=null&&G.lastMove!=null&&tt<G.lastMove,early=!old&&tt!=null&&tapEarly(tk);
+ if(rm!=='wt'){const mv=(G.meter==='piston'?m.SH:m.SC)??(G.meter==='piston'?Ls.SH:Ls.SC),wm=num(W.meas),tk=G.meter==='piston'?'cs':'cl',tt=tapT(tk),old=false,early=false;// v8.21: probes read live
   // v8.17: a tapped temperature holds what the pipe was when it was tapped, so it has to come after the last refrigerant move
   its.push(I('Measured value matches the instruments',mv!=null&&wm!=null&&Math.abs(wm-mv)<=1.5&&!old&&!early,mv==null?'The gauge or the temperature needed for this reading was missing at the end.':old?`Your ${tk==='cs'?'suction':'liquid'} line temperature was tapped at ${clock(tt)}, before the last refrigerant moved at ${clock(G.lastMove)}, so it doesn't show the charge you left. Tap the line again after it settles, then work it out.`:early?`Your ${tk==='cs'?'suction':'liquid'} line temperature was tapped at ${clock(tt)}, before the unit had settled (${G.U.stab[G.meter]} min after the last change or start), so it doesn't show the settled charge. Tap again once it settles, then work it out.`:`Your readings gave ${r1(mv)}°F ${(G.meter==='piston'?m.SH:m.SC)==null?'when they last read':'at the end'}. You wrote ${W.meas||'nothing'}.`,U.src,'Procedure'))}
  if(rm!=='wt'&&(G.mode==='readings'||G.mode==='checkoff')){const P=G.meter==='piston'?(G.hose.B?g.L:Ls.L??null):(G.hose.R?g.H:Ls.H??null),ws=num(W.sat),sat=P==null?null:tSide(P,G.meter==='piston');
@@ -1886,7 +1938,7 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
 function guideHtml(){return`<p class="small" style="margin:0">A short guide to the job this game practices. The installation instructions that come with the real unit, and your instructor, come first.</p>
 <h3>1. Why the charge matters</h3><ul><li>Too little refrigerant starves the evaporator: high superheat, low suction pressure, lost capacity, and a hot compressor that depends on cool suction gas.</li><li>Too much backs liquid up in the condenser (high subcooling, high head pressure) and, on a piston unit, floods the evaporator. Liquid can reach the compressor.</li><li>On a piston unit with a big overcharge, superheat sits at its floor (a few °F) and barely moves while you recover, then jumps once the evaporator stops flooding. While superheat is pinned low, watch subcooling and head pressure: they come down as charge comes out. Recover in small steps and let it settle each time, so you stop before you take out too much.</li><li>The mirror case on a TXV unit well short of charge: subcooling sits at 0°F through the first several additions, because every ounce first fills the liquid line and the condenser's bottom passes. Then it climbs quickly. Keep adding in measured steps and let it settle each time; once subcooling starts to rise, slow down so you don't overshoot.</li><li>Lab data on a piston unit: 8°F superheat at the right charge became 19°F with only 5% (about 7 oz) missing. ${srcLink('oneal')}</li></ul>
 <h3>2. Pick the method from the metering device and the weather</h3><ul><li><b>Fixed orifice (piston):</b> superheat method. The right superheat changes with outdoor temperature and indoor wet bulb, so it comes from the manufacturer's chart.</li><li><b>TXV:</b> subcooling method. The valve holds superheat on its own, so superheat tells you little about charge. Charge to the rating plate subcooling (Carrier) or 7 to 9°F (Goodman).</li><li><b>Weigh it in</b> when the weather is outside the method's range: a dash on the chart (Carrier: don't charge by superheat there, slugging can occur), Carrier TXV units outside 70 to 100°F outdoor or 70 to 80°F indoor, Goodman below 60°F outdoor.</li><li><b>Line set:</b> both manufacturers' units are charged at the factory for 15 ft. Add 0.6 oz per foot of 3/8 in. liquid line beyond 15 ft (or remove it for shorter runs, Carrier). ${srcLink('car')}</li></ul>
-<h3>3. Take the readings where the manufacturer says</h3><ul><li>Suction pressure at the suction service valve. Suction temperature on the suction line at the service valve (Goodman: 4 to 6 in. from the compressor end, insulated).</li><li>Liquid pressure at the liquid service valve, liquid temperature on the liquid line near the outdoor unit.</li><li>On this bench a stubby gauge goes on each service port, and you take a temperature by tapping the spot. A tap reads that spot once and holds the number, so tap again after any change, once it has settled.</li><li>Outdoor dry bulb: air going into the outdoor coil. Indoor wet bulb: air going into the indoor coil (return air), with a psychrometer.</li></ul>
+<h3>3. Take the readings where the manufacturer says</h3><ul><li>Suction pressure at the suction service valve. Suction temperature on the suction line at the service valve (Goodman: 4 to 6 in. from the compressor end, insulated).</li><li>Liquid pressure at the liquid service valve, liquid temperature on the liquid line near the outdoor unit.</li><li>On this bench a stubby gauge goes on each service port, and you put a probe on a spot by tapping it: pipe clamps on the lines, air probes in the air. Once on, a probe reads live. Read once the unit has settled.</li><li>Outdoor dry bulb: air going into the outdoor coil. Indoor wet bulb: air going into the indoor coil (return air), with a psychrometer.</li></ul>
 <h3>4. The math</h3><p class="math"><b>Superheat = suction line temperature − saturation temperature at suction pressure</b></p><p>Example: 118 psig suction is about 40°F saturation (see the PT chart). Suction line reads 52°F. Superheat = 52 − 40 = 12°F.</p>
 <p class="math"><b>Subcooling = saturation temperature at liquid pressure − liquid line temperature</b></p><p>Example: 318 psig liquid is about 100°F. Liquid line reads 90°F. Subcooling = 100 − 90 = 10°F.</p><p><b>Blends with glide</b> (R-454B, R-404A, R-407C) have two PT columns: at one pressure the liquid starts to boil at the bubble temperature and the last drop is gone at the dew temperature. Use the vapor (dew) column for superheat and the liquid (bubble) column for subcooling. R-410A's glide is only about 0.2°F, so either column is close; R-454B's is about 2°F at 40°F, enough to throw a superheat reading off.</p>
 <h3>5. Adding R-410A or R-454B</h3><ul><li><b>When the reading is inside the manufacturer's range, stop.</b> Chasing the exact middle of the range adds or removes refrigerant the unit didn't need.</li><li>Both are blends and go in as liquid: turn the cylinder over (or use its liquid valve), and meter it into the suction service port through a flow-restricting device. Here that means the cylinder valve only cracked: the hose's ball valve is an on-off valve. ${srcLink('car')}</li><li>The charging hose goes from the cylinder to the side port of the tee under the low stubby gauge. Purge it first (cylinder open, bleed vapor out at its port end) so no air goes in with the refrigerant.</li><li>Zero the scale with the hose on, so it reads exactly what went in.</li><li>The low stubby shares its tee with the hose, so while liquid flows it reads high, toward the cylinder. Close the cylinder valve, leave the ball valve open until the running unit pulls the hose's liquid in (about 1.7 oz in a 5 ft hose), then close the ball valve and read true suction pressure.</li><li>Add a little, then wait. Carrier: 15 minutes after a change. Goodman: 10 minutes for fixed orifice, 20 for TXV.</li><li>Never open the hose on the liquid port while its other end is on your charging cylinder: high-side liquid pushes back into the cylinder and can overfill it.</li></ul>
@@ -1902,6 +1954,7 @@ function instHtml(){return`<ul>
 <li><b>Charge sensitivity</b> (Carrier-method piston unit, 95°F outdoor, 67°F WB, chart value 10°F): 4 oz short reads about 14°F superheat, 8 oz short about 17°F, 12 oz short about 19°F; 4 oz over about 6°F, 8 oz over about 3°F (flooding). Close to 1°F per ounce near the right charge in most weather. The Texas A&M lab unit (R-22, 140 oz) was steeper: 8°F at full charge, 19°F at 5% (about 7 oz) short. Units differ; the game sits on the gentle side so a careful student can find the target. TXV units: about 0.5 to 0.6°F of subcooling per ounce near the right charge, with superheat steady until the charge is far short.</li>
 <li><b>Time.</b> Every reading moves toward the new steady state in two parts: 70% with a 45 second time constant and 30% with a 5 minute time constant (refrigerant moving between the condenser and evaporator). Readings taken 5 minutes after a change are still off by roughly a tenth of the change, which is why the manufacturers' wait times matter. These time constants are a teaching choice, not measured data.</li>
 <li><b>Jobs.</b> Conditions are drawn on the chart grid so the target is a single chart cell (no interpolation). Piston jobs skip chart cells above 25°F: in cool, humid weather the model (like a real unit) moves under half a degree per ounce there, so the superheat method can't tell a 1 lb shortage from the right charge. About 1 job in 5 is a weigh-in day: a dash in the chart, Carrier TXV outside 70 to 100°F outdoor, or Goodman under 60°F. The charge starts as factory charge only (new install, with the line set adder missing), short 8 to 28 oz (leak repaired), over 6 to 16 oz (topped off), or right.</li>
+<li><b>Bench, v8.21 (Bryan).</b> The cylinder and the recovery machine come out of the truck only when the student asks, and go where the student taps on the grass. Probes stay on once placed and read live. The indoor unit is an upflow air handler in a basement, with a cased coil, supply plenum and trunk, return drop and filter. The condenser fan and the blower turn while the unit runs, with warm air and heat shimmer off the top.</li>
 <li><b>Hose contents follow hose pressure, v8.20.</b> Full of liquid (about 1.7 oz) at cylinder pressure: cylinder open, or the ball valve shut with the cylinder open or cracked. Metered through a cracked cylinder valve, the liquid flashes at the valve, so the hose holds about 0.45 oz and the low stubby reads a few to about 20 psi over suction. The 0.45 oz and the pressure rise are estimates (field fidelity review, Addendum 18), not from a published source.</li>
 <li><b>Stubby hookup, v8.18.</b> Liquid is metered with the cylinder valve (closed, cracked, open); the hose's ball valve is on or off. The hose holds about 1.7 oz of liquid: it fills while liquid charges or while it sits open on the liquid tee, clears into the running suction side with the cylinder closed and the ball valve open, goes to the recovery machine when the machine pulls it, and vents if a hose end comes off with it inside. Best practice item: Hose cleared into the suction side. A tap needs 10 unit seconds on the spot (played at 4x); a tap taken while refrigerant moves does not hold.</li>
 <li><b>Flows.</b> Liquid with the cylinder valve cracked: about 6 oz/min (24 oz/min wide open). Vapor: about 1.2 oz/min cracked. Recovery from the liquid port: about 6 oz/min cracked, 18 oz/min open. These are typical field rates, not manufacturer data.</li>
@@ -1993,7 +2046,7 @@ function jodHtml(){const sd=jodSeed(jodKey()).toString(16).toUpperCase().padStar
 function setupLock(){const g=$('md').value==='guided'&&passesIn('guided')<3;for(const k of['mk','mt','cn'])$(k).disabled=g;$('glock').hidden=!g}
 $('md').addEventListener('change',setupLock);
 function showSetup(){setupLock();jodHtml();$('myrec').innerHTML=recTable()+`<div class="row" style="margin-top:6px"><button class="g" id="copyrec">Copy my record</button><span class="small" id="recmsg" aria-live="polite"></span></div>`;$('copyrec').onclick=copyRecord;$('ladder0').innerHTML=ladderHtml();$('myrec').parentElement.open=!!(LS.get('cb2hist')||[]).length;$('setup').hidden=false}
-function snap(){if(!G||G.done)return;const K=['std','bulbW','bulbI','rwz','M','t','run','runT','lastChg','chgOn','started','hints','mathChecks','adj','marks','warned','hose','kv','cyl','rec','zero','zeroed','air','airSys','inst','vent','purgeVent','backfeed','vapIn','liqOpen','addedOff','offPort','added','removed','log','hist','ws','tagSeen','dy','pg','lastMove','bfWarn','stepFrom','stepRec','hintDeep','mathDeep','csz','fixed','last','found','wrap','tap','tapP','tapMv','hoz','hoseVent','hoseIn','fixAdj','waste','jod','hps','hpsN','ice','iceMax','iceLv','thawN','iceCh','slFrost','lps','lpsN','iced','pre','dc','bp','bt','cueAt','ffT','flowTip','wsAt','iceFix','lswDone','replaced'],o={};
+function snap(){if(!G||G.done)return;const K=['place','std','bulbW','bulbI','rwz','M','t','run','runT','lastChg','chgOn','started','hints','mathChecks','adj','marks','warned','hose','kv','cyl','rec','zero','zeroed','air','airSys','inst','vent','purgeVent','backfeed','vapIn','liqOpen','addedOff','offPort','added','removed','log','hist','ws','tagSeen','dy','pg','lastMove','bfWarn','stepFrom','stepRec','hintDeep','mathDeep','csz','fixed','last','found','wrap','tap','tapP','tapMv','hoz','hoseVent','hoseIn','fixAdj','waste','jod','hps','hpsN','ice','iceMax','iceLv','thawN','iceCh','slFrost','lps','lpsN','iced','pre','dc','bp','bt','cueAt','ffT','flowTip','wsAt','iceFix','lswDone','replaced'],o={};
  for(const k of K)if(G[k]!==undefined)o[k]=G[k];LS.set('cb2job',{seed:G.seed,sel:G.sel,mode:G.mode,at:Date.now(),s:o})}
 setInterval(snap,4000);addEventListener('pagehide',snap);
 /* ---------- instructor door: five taps on the version number, then the PIN ----------
