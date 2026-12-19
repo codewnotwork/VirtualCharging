@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Charging Bench Game v8.26</title>
+<title>Charging Bench Game v8.27</title>
 <meta name="claude:search" content="A refrigerant charging simulator for HVAC students. Put stubby gauges on an R-410A, R-454B or R-32 split air conditioner, tap the pipes and air for temperatures, read superheat or subcooling, and add or recover refrigerant to the manufacturer target. A Cycle X-Ray mode shows where the charge sits and the cycle on a pressure-enthalpy chart as charge, airflow and weather change. Drawn as a yard and basement bench with gauges, cylinder and scale.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <style>
@@ -291,14 +291,28 @@ details.items summary{cursor:pointer;font-weight:600;margin-top:12px}
 .xrflag{margin:0;padding:6px 10px;border-radius:8px;font-size:14px}.xrflag.bad{background:var(--badbg);color:var(--bad)}.xrflag.warn{background:light-dark(#fff6da,#3a3218)}
 #xrsay p{margin:0 0 6px;max-width:none}
 .xrbar{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:2px 0;min-width:200px}.xrbar span{display:block;height:100%}
+/* v8.27: class leaderboard (from Evacuation Bench) */
+.dlg>.sg.lbw{width:min(980px,97vw)}.lbchip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px}
+.lbtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.lbt{flex:none;background:var(--card);color:var(--ink);border:1px solid var(--line);white-space:nowrap;min-height:40px;font-size:14.5px;padding:6px 12px}.lbt[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,170px));justify-content:center;align-items:end;gap:8px;margin:10px 0 14px;border-bottom:8px solid #7d858b}.pc{display:grid;justify-items:center;gap:2px;text-align:center}.pc b{font:700 18px "Barlow Condensed",Barlow,sans-serif;overflow-wrap:anywhere}.pc .blk{width:100%;display:grid;place-items:center;font:700 40px "Barlow Condensed",Barlow,sans-serif;border-radius:6px 6px 0 0;background:#c9d0d5;color:#1C2023}.p1 .blk{height:110px;background:var(--yel)}.p2 .blk{height:80px}.p3 .blk{height:58px}
+.lbtab{width:100%;border-collapse:collapse;font-size:15px}.lbtab th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px;border-bottom:2px solid var(--line)}.lbtab td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.lbtab tr.me td{background:light-dark(#fff3c4,#3a3216)}.lbtab .rk{font:700 18px "Barlow Condensed",Barlow,sans-serif;width:42px}.lbtab .sc{white-space:nowrap}.lbtab .sc b{font:700 19px "Barlow Condensed",Barlow,sans-serif;display:inline-block;min-width:34px}
+.lbbar{display:inline-block;vertical-align:middle;width:min(180px,22vw);height:9px;border-radius:5px;background:var(--peg);margin-left:6px;overflow:hidden}.lbbar i{display:block;height:100%;background:var(--blue)}
+.lbtag{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--peg);color:var(--ink)}.lbtag.you{background:var(--yel);color:#1C2023}.lbtag.cap{background:var(--badbg);color:var(--bad)}
+.lbmine{margin-top:12px}.lbmine h3{margin:0 0 6px}.lbkv{display:grid;grid-template-columns:1fr auto;gap:4px 14px;font-size:15px}.lbkv .tot{border-top:1px solid var(--line);padding-top:6px;font-size:17px}
+.lbd{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.lbd summary{font-weight:700;cursor:pointer;min-height:32px}.lbd ol{margin:6px 0;padding-left:22px}
+.lbx{min-height:34px;padding:2px 10px;background:transparent;color:var(--bad);border:1px solid var(--bad)}.lbred{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+a.lbbtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--blue);color:var(--blue);font-weight:600;text-decoration:none}
+.lbln{border-left:6px solid var(--blue);background:light-dark(#eef6fc,#172a38);border-radius:8px;padding:10px 12px;margin:8px 0 10px}.lbln>b{font-size:18px}.lbuse td{font-size:14px}
+@media(max-width:640px),(max-height:500px){.lbtab .nar{display:none}.lbbar{display:none}.pod{grid-template-columns:repeat(3,1fr)}.p1 .blk{height:60px}.p2 .blk{height:44px}.p3 .blk{height:32px}.pc .blk{font-size:26px}}
+#joindlg{z-index:25}
 </style>
 </head>
 <body>
 <header>
-<h1>Charging Bench<small id="vtag">v8.26</small></h1>
+<h1>Charging Bench<small id="vtag">v8.27</small></h1>
 <span id="sum"></span>
 <button id="tourb" class="g"><span class="wl">How to use</span><span class="sl">Help</span></button><button id="sgb" class="g"><span class="wl">Study guide</span><span class="sl">Guide</span></button>
-<button id="xrb" class="g" title="Cycle X-Ray: watch where the charge goes"><span class="wl">Cycle X-Ray</span><span class="sl">X-Ray</span></button><button id="jodh" class="g" title="Job of the day"><span class="wl">Job of the day</span><span class="sl">Today</span></button><button id="setb">Job setup</button>
+<button id="xrb" class="g" title="Cycle X-Ray: watch where the charge goes"><span class="wl">Cycle X-Ray</span><span class="sl">X-Ray</span></button><button id="jodh" class="g" title="Job of the day"><span class="wl">Job of the day</span><span class="sl">Today</span></button><button id="setb">Job setup</button><button id="lbb" class="g" title="Class leaderboard"><span class="wl">Class board</span><span class="sl">Board</span></button>
 <button id="snd" class="g">Sound: on</button>
 <button id="dbgb" class="g" aria-label="Debugging" title="Debugging" hidden><span class="wl">Debugging</span><span class="sl">🐞</span></button>
 </header>
@@ -433,6 +447,26 @@ details.items summary{cursor:pointer;font-weight:600;margin-top:12px}
   <p class="cond" style="font-size:19px;margin-top:10px">Sources</p><ul id="srcs"></ul>
  </details>
 </div>
+<!-- v8.27: class leaderboard (ported from Evacuation Bench) -->
+<div class="dlg" id="board" hidden><div role="dialog" aria-label="Class leaderboard" class="sg lbw">
+<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Class leaderboard</h2><button id="lbx" class="g">Close</button></div>
+<div class="row" style="align-items:center;margin:8px 0 4px"><span id="lbwho" class="lbchip"></span><button class="g" id="lbj2">Change name or class</button><button class="g" id="lbrf">Refresh</button></div>
+<p id="lbmsg" class="small" style="margin:0 0 8px" aria-live="polite"></p>
+<div class="lbtabs" id="lbtabs"></div>
+<p class="small" id="lbsub" style="margin:6px 0"></p>
+<div id="lbpod"></div>
+<div id="lbtbl"></div>
+<div id="lbmine" class="card lbmine" hidden></div>
+<details class="lbd"><summary>How the board score works</summary><ol>
+<li>Accuracy: debrief items right ÷ the items that applied on that job, out of 100.</li>
+<li>−2 for each Hint and each Check my math.</li>
+<li>−1 for each full minute of job time over par, up to −10. Par depends on the job: 10 minutes to set up, the manufacturer's settle time for the first reading, and a settle plus 5 minutes for each charge adjustment the job should need (none when the charge started inside the range). Diagnose first jobs add 10 minutes to find the problem, the repair time and one more settle.</li>
+<li>A missed Critical item caps the run at 70: final charge off target, wrong method, 1 oz or more vented, high side pushed into the charging cylinder, or on a Diagnose job, the fault missed or not fixed before charging.</li>
+<li>A Guided run (and Try again with the coach) tops out at 90.</li>
+<li>Only each student's best run on each board shows, ranked by score, then by time against par. Practice, Readings and Guided jobs post. Checkoff, weigh-in jobs and the R-454B and R-32 units don't.</li></ol></details>
+<details class="lbd" id="lbinst"><summary>Instructor tools</summary><div id="lbinb"></div></details>
+</div></div>
+<div class="dlg" id="joindlg" hidden><div role="dialog" aria-label="Join the class board"><h2>Join the class board</h2><p class="small" style="margin:0">Your finished Practice, Readings and Guided jobs post to your class leaderboard. Use your real name or a screen name: your choice. Ask your instructor for the class code.</p><label>Name on the board<input id="jnm" type="text" maxlength="24" autocomplete="nickname"></label><label>Class code<input id="jcl" type="text" maxlength="20" autocapitalize="characters" placeholder="Like HVA-111"></label><p id="jerr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p><div class="row"><button id="jgo">Join</button><button id="jx" class="g">Not now</button></div><p class="small" style="margin:0">This device remembers you, and the same name goes on your score report. To change it later, tap Class board, then Change name or class.</p></div></div>
 <script>
 /* Refrigerant saturation tables (v7), 1°F steps from -95 to 156°F (v8.1: rows above 150°F added so head can reach the high-pressure switch).
    Each row: bubble pressure psia, dew pressure psia, saturated liquid density lb/ft3 (bubble),
@@ -694,7 +728,7 @@ const G32={wb:[55,57,59,61,63,65,67,69,71],od:[60,65,70,75,80,85,90,95,100,105,1
    pressures and temperatures for any charge and weather. The game adds
    time (two time constants), hoses, manifold, cylinder, scale, recovery
    machine and instruments, and scores the outcome. */
-const VER='8.26',CODEV='C3';
+const VER='8.27',CODEV='C3';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let RNG=Math.random;const mulb=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -899,7 +933,7 @@ function draft(seed,sel){RNG=mulb(seed);
 /* the first three guided jobs: one addition on a piston new install (superheat), then a recovery on a TXV unit (subcooling), then an undercharged TXV unit (v8.26: was a weigh-in day) */
 // v8.4: the set jobs tell the plain story (cycle 6 #6), and the first two must start outside the range (checked after calibration, cycle 6 #5)
 const GUIDED_FIRST=[D=>D.kind==='new'&&D.story==='new'&&D.fav&&D.L===25&&D.meter==='piston'&&D.J.od>=78&&D.J.od<=92,D=>D.kind==='high'&&D.story==='high'&&D.fav&&D.meter==='txv',D=>D.kind==='low'&&D.story==='low'&&D.fav&&D.meter==='txv'];// v8.26: third set job is a short TXV unit (was a weigh-in day)
-function newJob(o={}){HKEY='';HLVL=0;HQK='';
+function newJob(o={}){lbQuit();HKEY='';HLVL=0;HQK='';// v8.27: tell the class board when a started job is left unfinished
  const sel=o.sel||{mk:$('mk').value,mt:$('mt').value,cn:$('cn').value},mode=o.mode||$('md').value;
  let seed=o.seed;
  if(seed==null&&mode==='guided'&&!o.restore){const n=passesIn('guided');
@@ -2044,7 +2078,7 @@ function showRes(){const NX=nextPlan(),R=G.res,its=R.its,U=G.U,live=its.filter(i
  <p class="small">Sources: ${srcs.map(k=>R.hide&&SRC[k]?`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0].split(':')[0])}</a>`:srcLink(k)).join(' · ')}</p>`;
  el.hidden=false;el.scrollIntoView({behavior:'smooth',block:'start'});
  $('again').onclick=()=>newJob({seed:G.seed,sel:G.sel,mode:G.mode,jod:G.jod});if($('coachj'))$('coachj').onclick=()=>newJob({seed:G.seed,sel:G.sel,mode:'guided'});if(NX)$('nextj').onclick=()=>{try{const sel=NX.sel||{mk:'R',mt:'R',cn:'R'};if(!NX.jod){$('md').value=NX.mode;for(const k of['mk','mt','cn'])$(k).value=sel[k]}newJob({sel,mode:NX.mode,seed:NX.seed,jod:NX.jod})}catch(e){el.hidden=true;showSetup()}};$('newj').onclick=()=>{el.hidden=true;showSetup()};
- $('resx').onclick=()=>el.hidden=true;$('copyr').onclick=copyReport;if($('xrjob'))$('xrjob').onclick=xrJobOpen;render()}
+ $('resx').onclick=()=>el.hidden=true;$('copyr').onclick=copyReport;if($('xrjob'))$('xrjob').onclick=xrJobOpen;render();lbAfter()}// v8.27: class board score line
 const vcode=(t,salt='cb1')=>{t=salt+'|'+t.replace(/\s+/g,' ').trim();let h=2166136261,g=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=Math.imul(h^c,16777619)>>>0;g=(Math.imul(g,33)+c)>>>0}return(h.toString(36).slice(-4)+g.toString(36).slice(-4)).toUpperCase()};
 function reportText(){const R=G.res,live=R.its.filter(i=>!i.na);const L=[`Charging Bench v${VER} score report`,`Name: ${G.name||$('nm').value.trim()||'(none)'}`,`Date: ${new Date().toLocaleString()}`,`Job code: ${G.code}${G.jod?` (Job of the day, ${G.jod})`:''}`,`Unit: ${G.U.mk} method, ${G.meter==='piston'?'piston':'non-adjustable TXV'}, ${G.L} ft line set`,...(!R.hide||G.inst.od&&G.inst.ps?[`Conditions: ${G.od}F outdoor, ${G.idb}/${G.wb}F return`]:[]),`Mode: ${modeName(G.mode)}${R.pathNew?' (this pass completed the path)':''}${G.diag?', diagnose first':''}`,`Attempt on this code: ${R.att}`,`Result: ${R.pass?'PASS, '+R.tier:'NOT YET'} (${live.filter(i=>i.ok).length} of ${live.length})`];
  if(!R.hide)L.push(`Final charge vs right charge: ${ozS(R.devOz)}`);
@@ -2241,6 +2275,7 @@ $('dbgcp').onclick=()=>{const t=dbgState()+'\n\nLOG\n'+(G?G.log.map(l=>`${clock(
 $('drx').onclick=()=>drawer(false);
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('pmenu').hidden){$('pmenu').hidden=true;return}
  if(!$('xray').hidden){xrClose();return}
+ if(!$('joindlg').hidden){$('jx').click();return}if(!$('board').hidden){$('lbx').click();return}// v8.27
  if(['ask','pind','chartd','gzd','guide','tour','dbg','setup','tagd'].every(i=>$(i).hidden)&&$('panel').classList.contains('open')){drawer(false);return}
  for(const i of['ask','pind','chartd','gzd','guide','tour','dbg','setup']){if(!$(i).hidden){$(i).hidden=true;return}}if(!$('tagd').hidden){$('tagx').click();return}if(!$('res').hidden)$('res').hidden=true});
 function dbgState(){if(!G)return'No job.';const ss=ssAt(G.M),r=x=>typeof x==='number'?Math.round(x*100)/100:x;
@@ -2490,5 +2525,167 @@ function xrAbout(){return`<p>Every number comes from the same cycle model the be
 <li><b>Where the charge sits:</b> condenser 50 to 70% (ORNL's 2018 tests: over 70%; NBS's 1983 tests: 46% plus 37% in a long liquid line). The model's evaporator holds 6 to 10%, a little light against the roughly 12% NBS measured in the evaporator and vapor line. The compressor, oil and fittings box (15 to 30%) is the model's lumped "everything else" (shell vapor, refrigerant in the oil, headers and fittings); NBS measured about 5% in the compressor and accumulator, so don't read that box as the compressor alone.</li>
 <li><b>TXV subcooling and the weather:</b> with a fixed charge, the model's subcooling drifts about 2°F for each 10°F outdoor (higher on a cool day). Manufacturers give one subcooling target over their charging range, so charge to their number and their conditions.</li></ul>
 <p class="small">Sources: NIST TN 1848 (Domanski, Henderson, Payne 2014); NIST SP 1087 and NISTIR 7350 (Kim, Payne, Domanski); Texas A&amp;M ESL-TR-89/03-01 and ESL-TR-89/08-01 (O'Neal, Farzad); NBSIR 83-2756 (Mulroy, Didion); ORNL/TM-2018/520 (Shen); ORNL/TM-2013/414 (Shrestha et al.); Tomczyk, ACHR News 2020 (225°F discharge limit).</p>`}
+
+/* ================= v8.27: class leaderboard + usage log =================
+   Ported from Evacuation Bench (github.com/codewnotwork/VirtualEvac, js/leaderboard.js) for Charging Bench.
+   The game is hosted on GitHub Pages and talks to an Apps Script web app bound to a Google Sheet
+   (charging-sim/leaderboard/apps-script/Code.gs). Paste the web app address (it ends in /exec) into LB_URL.
+   Leave it empty and the board says it is offline and nothing is sent. The board only goes live on the
+   GitHub Pages copy (or a local test server): a claude.ai artifact or a saved file shows it offline.
+   Boards: one per job type (Carrier/Goodman x piston/TXV) plus Diagnose first; Overall adds them up.
+   Practice, Readings and Guided post; Checkoff never does; the R-454B and R-32 units stay off the board. */
+const LB_URL='';
+const LBBD=['CP','CT','GP','GT','DG'];
+let LBNAME={CP:'Carrier piston',CT:'Carrier TXV',GP:'Goodman piston',GT:'Goodman TXV',DG:'Diagnose first'};
+/* Keep in step with the settings at the top of Code.gs. The sheet's numbers are the official ones; getBoard sends them. */
+let LBPAR={base:10,perMove:5,diag:10,thaw:20,settle:{CAR:{piston:15,txv:15},GDM:{piston:10,txv:20}},repair:{air:5,coil:20,rest:45,nc:90,bulb:90,loose:10}};
+let LBRULES={critCap:70,guidedCap:90,helpCost:2,maxPen:10};
+// var, not const: newJob() and showRes() call into this block while the page is still starting up
+var LB=null;
+function lbGet(k){try{return localStorage.getItem(k)||''}catch(e){return''}}
+function lbSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+const nkey=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+const getName=()=>$('nm').value.trim();
+function setName(n){$('nm').value=n;try{savePrefs()}catch(e){}}
+/* the board only goes live where the game is meant to run from: GitHub Pages, or a local test server */
+const lbHostOK=()=>/(^|\.)github\.io$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const lbOnline=()=>!!(LB_URL&&lbHostOK());
+/* Sends one call to the Apps Script web app. A plain-text POST needs no CORS preflight, which Apps Script can't answer.
+   Apps Script answers with a 302 to script.googleusercontent.com; redirect:'follow' handles it. No keepalive: it breaks on the 302. */
+function lbFetch(fn,args,ok,bad){const body=JSON.stringify({fn,args});let done=false;const to=setTimeout(()=>{if(!done){done=true;bad({message:'timeout'})}},30000);
+ fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,redirect:'follow'})
+ .then(r=>r.json()).then(x=>{if(done)return;done=true;clearTimeout(to);if(x&&'result' in x)ok(x.result);else bad({message:x&&x.error||'error'})})
+ .catch(e=>{if(done)return;done=true;clearTimeout(to);bad(e||{message:'no connection'})})}
+function lbCall(fn,args,ok,bad){ok=ok||(()=>{});bad=bad||(()=>{});if(!lbOnline()){bad({message:'offline'});return}try{lbFetch(fn,args,ok,bad)}catch(e){bad(e)}}
+const lbCls=()=>lbGet('cb2class');
+const lbJoined=()=>!!(getName()&&lbCls());
+/* which board a job belongs on; '' = not on the board */
+function lbBoard(){if(!G)return'';if(!LBPAR.settle[G.u])return'';let rm='';try{rm=rightMethod()}catch(e){}if(rm==='wt')return'';if(G.diag)return'DG';return(G.u==='CAR'?'C':'G')+(G.meter==='piston'?'P':'T')}
+const lbMode=()=>G?modeName(G.mode):'';
+const lbJob=()=>G?Math.round(G.t||0):0;
+function lbWhat(){if(!G)return'';const b=lbBoard();return`${b?LBNAME[b]:UNIT[G.u].mk+' '+(G.meter==='piston'?'piston':'TXV')} job ${G.code}${G.jod?' (Job of the day)':''}`}
+function lbWhere(){if(!G)return'';let a='',nx='';try{const cl=checklist(),d=Object.keys(G.lbSt||{});a=d.length?`${d.length} of ${cl.length} checklist steps done (last: ${G.lbLast})`:'no checklist steps done yet';const n=cl.find(c=>!c[1]);if(n&&!G.done)nx=n[0]}catch(e){}return a+(nx?`. Next step was: ${nx}`:'')}
+function lbEv(ev,detail,now){if(!LB||!lbOnline())return;const job=ev!=='open'&&ev!=='join'&&ev!=='board';LB.q.push({t:Date.now(),sid:LB.sid,dev:LB.dev,name:getName(),cls:lbCls(),ev,board:G&&job?lbBoard():'',mode:G&&job?lbMode():'',job:G&&job?lbJob():0,detail:String(detail||'').slice(0,400),ver:VER});if(LB.q.length>300)LB.q.splice(0,LB.q.length-300);if(now)lbFlush()}
+/* one batch in flight at a time; a batch goes back in the queue only when its send fails (Evacuation Bench lesson: no duplicates) */
+function lbFlush(){if(!LB||LB.busy||!LB.q.length||!lbOnline())return;const b=LB.q.splice(0,100);LB.busy=true;lbCall('logEvents',[b],()=>{LB.busy=false;if(LB.q.length)lbFlush()},()=>{LB.busy=false;LB.q=b.concat(LB.q).slice(-300)})}
+/* called by newJob() before it replaces a job */
+function lbQuit(){if(LB&&G&&G.started&&!G.done)lbEv('quit',`Left ${lbWhat()} unfinished after ${clock(lbJob())}: ${lbWhere()}`,true)}
+/* once a second: the first bench move of a job, and each checklist step as it turns done */
+function lbWatch(){if(!LB||!G||G.done||!lbOnline())return;
+ if(G.started&&!G.lbS){G.lbS=1;lbEv('start',`${lbWhat()} · ${lbMode()} · ${G.od}°F outdoor, ${G.L} ft line set`,true)}
+ if(!G.lbS)return;let cl;try{cl=checklist()}catch(e){return}const seen=G.lbSt||(G.lbSt={});const moved=(G.added||0)+(G.removed||0)>0.3;for(const [t,ok] of cl)if(ok&&!seen[t]&&(moved||!/^(No liquid left in the hose|Cylinder valve and hose ball valve closed)/.test(t))){seen[t]=1;G.lbLast=t;lbEv('step',t)}}// the two pack-up steps are true before anything moves: count them only after refrigerant moved
+/* the run's numbers for the board: raw facts only; the script works out the board, par and score */
+function lbRunData(){const R=G.res,live=R.its.filter(i=>!i.na),crit=live.filter(i=>!i.ok&&i.cat==='Critical').map(i=>i.hb);let si=null;try{si=startIn(R.rm)}catch(e){}
+ return{mode:G.mode,unit:G.u,meter:G.meter,rm:R.rm,diag:!!G.diag,fault:G.diag?G.fault||'':'',iced:!!(G.diag&&G.iced),startOz:+((G.M0-G.mcor)*16).toFixed(1),startOk:si===true||!!(si&&si.ok),
+  right:live.filter(i=>i.ok).length,graded:live.length,hints:G.hints||0,maths:G.mathChecks||0,crit:crit.join('; '),sec:Math.max(1,Math.round(G.t)),
+  code:G.code,kind:G.kind,jod:G.jod||'',name:getName(),cls:lbCls(),dev:LB.dev,sid:LB.sid,ver:VER}}
+/* the same par and score the script works out, for the debrief before the sheet answers */
+function lbParSec(r){const P=LBPAR,S=(P.settle[r.unit]||{})[r.meter]||15,oz=Math.abs(r.startOz),off=r.diag?oz>2:!r.startOk,n=off?Math.ceil(oz/6)+1:0;let m=P.base+S+n*(S+P.perMove);if(r.diag)m+=P.diag+(r.fault&&P.repair[r.fault]!=null?P.repair[r.fault]+S:0)+(r.iced?P.thaw:0);return Math.round(m*60)}
+function lbScore(r){const acc=r.graded>0?Math.round(100*r.right/r.graded):0,par=lbParSec(r),pen=Math.min(LBRULES.maxPen,Math.floor(Math.max(0,r.sec-par)/60)),help=LBRULES.helpCost*(r.hints+r.maths);let s=acc-help-pen;if(r.crit)s=Math.min(s,LBRULES.critCap);if(r.mode==='guided')s=Math.min(s,LBRULES.guidedCap);return{acc,par,pen,help,score:Math.max(0,Math.round(s))}}
+function lbBreak(r,s){const p=[`Accuracy ${s.acc} (${r.right} of ${r.graded} items)`];if(r.hints)p.push(`${r.hints} hint${r.hints>1?'s':''} −${LBRULES.helpCost*r.hints}`);if(r.maths)p.push(`${r.maths} math check${r.maths>1?'s':''} −${LBRULES.helpCost*r.maths}`);p.push(`job time ${clock(r.sec)} vs par ${clock(s.par)}${s.pen?` −${s.pen}`:''}`);if(r.crit)p.push(`capped at ${LBRULES.critCap}: ${r.crit}`);if(r.mode==='guided')p.push(`Guided tops out at ${LBRULES.guidedCap}`);return p.join(' · ')}
+/* the debrief line: kept on G so it comes back each time the report is drawn */
+function lbLine(h){if(G)G.lbHtml=h;lbMount()}
+function lbMount(){const res=$('res');if(!res||!G||!G.lbHtml)return;let el=$('lbline');if(!el){el=document.createElement('div');el.id='lbline';const top=res.firstElementChild;if(top&&top.nextSibling)res.insertBefore(el,top.nextSibling);else res.appendChild(el)}el.innerHTML=G.lbHtml}
+/* runs after every debrief (called at the end of showRes) */
+function lbAfter(){if(!LB||!G||!G.res)return;if(G.lbDone){lbMount();return}G.lbDone=true;
+ const R=G.res,live=R.its.filter(i=>!i.na),ok=live.filter(i=>i.ok).length,bd=lbBoard(),r=lbRunData(),s=lbScore(r),elig=!!bd&&G.mode!=='checkoff';
+ lbEv('finish',`Finished ${lbWhat()} · ${lbMode()}: ${R.pass?'PASS':'NOT YET'}, ${ok} of ${live.length} right${elig?`, board score ${s.score}`:''}, ${clock(r.sec)}`,true);
+ if(G.mode==='checkoff'){lbLine(lbOnline()?'<p class="small lbln">Checkoff runs don\'t post to the class board.</p>':'');return}
+ const head=`<b>Board score ${s.score}</b> <span class="small">out of 100</span><div class="small">${esc(lbBreak(r,s))}</div>`;
+ if(!elig){lbLine(`<div class="lbln">${head}<div class="small">${XTRA(G.u)?`The ${esc(UNIT[G.u].mk)} unit is extra practice and doesn't post to the class board.`:'Weigh-in jobs don\'t post to the class board.'}</div></div>`);return}
+ if(!lbOnline()){lbLine(`<div class="lbln">${head}<div class="small">The class board is live only when you open the game from your class link.</div></div>`);return}
+ if(!lbJoined()){LB.pending=r;lbLine(`<div class="lbln">${head}<div class="row" style="margin-top:6px"><button data-lb="joinpost">Join the class board and post this</button></div></div>`);return}
+ lbPost(r)}
+function lbPost(r){if(!r)return;r.name=getName();r.cls=lbCls();const s=lbScore(r),head=`<b>Board score ${s.score}</b> <span class="small">out of 100</span><div class="small">${esc(lbBreak(r,s))}</div>`,mine=G;
+ const put=t=>{if(G!==mine)return;lbLine(`<div class="lbln">${head}<div class="small" id="lbps">${t}</div></div>`)};
+ LB.last=r;put(`Posting to the ${esc(r.cls)} board…`);
+ const done=x=>{if(!x||!x.ok){put(`Not posted: ${esc(x&&x.msg||'the board did not answer')}. <button class="g" data-lb="retry">Try again</button>`);return}
+  put(`Posted to ${esc(r.cls)}${x.score!==s.score?` (official score ${x.score})`:''}: you're <b>#${x.rank} of ${x.of}</b> on ${esc(x.boardName)}${x.best>x.score?`. Your best here is still ${x.best}`:x.newBest&&x.of>0?'. That\'s your best here':''}. <button class="g" data-lb="see" data-bd="${esc(x.board)}">See the board</button>`)};
+ lbCall('postRun',[r],done,e=>done({ok:false,msg:e&&e.message||'no connection'}))}
+/* join: name + class code, checked by the sheet */
+function lbJoin(cb){LB.joinCb=cb||null;$('jnm').value=getName();$('jcl').value=lbCls();$('jerr').textContent='';$('joindlg').hidden=false;setTimeout(()=>($('jnm').value?$('jcl'):$('jnm')).focus(),30)}
+function lbJoinGo(){const n=$('jnm').value.trim(),c=$('jcl').value.trim();if(!n){$('jerr').textContent='Type the name you want on the board.';$('jnm').focus();return}if(!c){$('jerr').textContent='Type the class code your instructor gave you.';$('jcl').focus();return}
+ $('jgo').disabled=true;$('jerr').textContent='Checking…';lbCall('joinClass',[n,c],x=>{$('jgo').disabled=false;if(!x||!x.ok){$('jerr').textContent=x&&x.msg||'That didn\'t work. Try again.';return}
+  const was=getName();setName(x.name);lbSet('cb2class',x.code);lbSet('cb2joinskip','');$('jerr').textContent='';$('joindlg').hidden=true;lbEv('join',was&&nkey(was)!==nkey(x.name)?`Changed name from ${was} to ${x.name}, class ${x.code}`:`Joined ${x.code} as ${x.name}`,true);lbWho();const cb=LB.joinCb;LB.joinCb=null;if(cb)cb()},
+  e=>{$('jgo').disabled=false;$('jerr').textContent='No connection to the board. Check your internet and try again.'})}
+function lbWho(){const w=$('lbwho');if(w)w.textContent=lbJoined()?`Playing as ${getName()} · ${lbCls()}`:'Not joined yet'}
+/* ---------- the board ---------- */
+function lbOpen(tab){$('board').hidden=false;LB.tab=tab!=null?tab:LB.tab;if(!LB.cls)LB.cls=lbCls();lbWho();lbEv('board','',false);lbInstUI();lbLoad();clearInterval(LB.timer);LB.timer=setInterval(()=>{if($('board').hidden){clearInterval(LB.timer);return}lbLoad(true)},30000)}
+function lbLoad(quiet){const m=$('lbmsg');$('lbj2').hidden=!lbOnline();
+ if(!lbOnline()){LB.b=null;m.innerHTML='<b>The class board is offline here.</b> It works when you open the game from the class link your instructor gave you. Your scores in this copy aren\'t posted anywhere.';lbDraw();return}
+ const cls=LB.cls||lbCls();if(!cls){LB.b=null;m.innerHTML='Join your class to see the board. <button id="lbj1">Join</button>';$('lbj1').onclick=()=>lbJoin(()=>{LB.cls=lbCls();lbLoad()});lbDraw();return}
+ if(!quiet)m.textContent='Loading the board…';
+ lbCall('getBoard',[cls],b=>{if(!b||!b.ok){m.textContent=b&&b.msg||'The board did not load.';return}LB.b=b;if(b.par)LBPAR=Object.assign(LBPAR,b.par);if(b.rules)LBRULES=Object.assign(LBRULES,b.rules);if(b.names)LBNAME=Object.assign(LBNAME,b.names);m.textContent=`Class ${b.code} · updated ${new Date(b.updated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;lbDraw()},e=>{m.textContent='No connection to the board. Check your internet, then tap Refresh.'})}
+function lbTabs(){return`<button class="lbt" data-lbt="" aria-selected="${!LB.tab}">Overall</button>`+LBBD.map(b=>`<button class="lbt" data-lbt="${b}" aria-selected="${LB.tab===b}">${esc(LBNAME[b])}</button>`).join('')}
+function lbDraw(){$('lbtabs').innerHTML=lbTabs();const b=LB.b,me=nkey(getName()),inst=!!LB.info,mine=LB.cls===lbCls(),N=LBBD.length;
+ const sub=$('lbsub'),pod=$('lbpod'),tb=$('lbtbl'),my=$('lbmine');
+ if(!b){sub.textContent='';pod.innerHTML='';tb.innerHTML='';my.hidden=true;return}
+ const tag=e=>(mine&&e.key===me?'<span class="lbtag you">You</span>':'')+(e.mode==='Guided'?'<span class="lbtag">Guided</span>':'')+(e.crit?`<span class="lbtag cap" title="${esc(e.crit)}">Capped</span>`:'');
+ const bar=(v,max)=>`<span class="lbbar"><i style="width:${Math.max(2,Math.round(100*v/max))}%"></i></span>`;
+ const dt=ms=>ms?new Date(ms).toLocaleDateString([],{month:'short',day:'numeric'}):'';
+ const vp=s=>{const m=Math.round(s/60);return m<=0?`${-m} min under par`:`${m} min over par`};
+ const x=k=>inst?`<td><button class="lbx" data-hide="${esc(k)}" aria-label="Hide this entry">✕</button></td>`:'';
+ if(!LB.tab){const L=b.overall||[];sub.textContent=`Each student's best score on every board added up (out of ${N*100}). Ties go to the student further under par. Checkoff, weigh-in jobs and the R-454B and R-32 units don't count.`;
+  pod.innerHTML=lbPod(L.slice(0,3).map(e=>[e.name,`${e.total} / ${N*100}`]));
+  tb.innerHTML=L.length?`<table class="lbtab"><thead><tr><th>Rank</th><th>Name</th><th>Total</th><th class="nar">Total job time</th><th>Boards</th>${inst?'<th></th>':''}</tr></thead><tbody>${L.map((e,i)=>`<tr class="${mine&&e.key===me?'me':''}"><td class="rk">${i+1}</td><td>${esc(e.name)}${tag(e)}</td><td class="sc"><b>${e.total}</b>${bar(e.total,N*100)}</td><td class="nar">${clock(e.sec)}</td><td>${e.n} of ${N}</td>${x(e.key)}</tr>`).join('')}</tbody></table>`:'<p>No jobs posted yet. Finish a Practice, Readings or Guided job to get on the board.</p>';
+  const mm=mine&&me?L.findIndex(e=>e.key===me):-1;
+  if(mm>=0){my.hidden=false;my.innerHTML=`<h3>${esc(getName())}: #${mm+1} overall</h3><div class="lbkv">${LBBD.map(bd=>{const e=(b.boards[bd]||[]).find(e=>e.key===me);return`<span>${esc(LBNAME[bd])}</span><b>${e?e.score:'–'}</b>`}).join('')}<span class="tot">Total</span><b class="tot">${L[mm].total} / ${N*100}</b></div>`}else my.hidden=true}
+ else{const bd=LB.tab,L=b.boards[bd]||[];
+  sub.textContent=`${LBNAME[bd]}. Best run per student. Par depends on the job: how far off the charge started${bd==='DG'?', the repair it needed,':''} and the manufacturer's settle time. Ties go to the run further under par.`;
+  pod.innerHTML=lbPod(L.slice(0,3).map(e=>[e.name,`${e.score} · ${vp(e.vsPar)}`]));
+  tb.innerHTML=L.length?`<table class="lbtab"><thead><tr><th>Rank</th><th>Name</th><th>Score</th><th>Job time</th><th class="nar">Date</th>${inst?'<th></th>':''}</tr></thead><tbody>${L.map((e,i)=>`<tr class="${mine&&e.key===me?'me':''}"><td class="rk">${i+1}</td><td>${esc(e.name)}${tag(e)}</td><td class="sc"><b>${e.score}</b>${bar(e.score,100)}</td><td>${clock(e.sec)} <span class="small">(par ${clock(e.par)})</span></td><td class="nar">${dt(e.date)}</td>${x(e.key)}</tr>`).join('')}</tbody></table>`:`<p>No one has posted a ${esc(LBNAME[bd])} job yet.</p>`;
+  const i=mine?L.findIndex(e=>e.key===me):-1;
+  if(i>=0){const e=L[i];my.hidden=false;my.innerHTML=`<h3>${esc(e.name)}: #${i+1} on ${esc(LBNAME[bd])}</h3><div class="lbkv"><span>Accuracy: ${e.right} of ${e.graded} items</span><b>${e.acc}</b>${e.hints?`<span>Hints: ${e.hints} × −${LBRULES.helpCost}</span><b>−${LBRULES.helpCost*e.hints}</b>`:''}${e.maths?`<span>Math checks: ${e.maths} × −${LBRULES.helpCost}</span><b>−${LBRULES.helpCost*e.maths}</b>`:''}<span>Job time ${clock(e.sec)} vs par ${clock(e.par)}</span><b>${e.pen?'−'+e.pen:'0'}</b>${e.crit?`<span>Critical miss: ${esc(e.crit)}</span><b>max ${LBRULES.critCap}</b>`:''}${e.mode==='Guided'?`<span>Guided run</span><b>max ${LBRULES.guidedCap}</b>`:''}<span class="tot">Score</span><b class="tot">${e.score}</b></div>`}else my.hidden=true}
+ $('lbtabs').querySelectorAll('[data-lbt]').forEach(t=>t.onclick=()=>{LB.tab=t.dataset.lbt;lbDraw()});
+ tb.querySelectorAll('[data-hide]').forEach(t=>t.onclick=()=>lbHide(t.dataset.hide))}
+function lbPod(top){if(!top.length)return'';const o=[top[1],top[0],top[2]],rk=[2,1,3];return`<div class="pod">${o.map((e,i)=>e?`<div class="pc p${rk[i]}"><b>${esc(e[0])}</b><span class="small">${esc(e[1])}</span><div class="blk">${rk[i]}</div></div>`:'<div class="pc"></div>').join('')}</div>`}
+/* ---------- instructor tools (passcode lives in the script's properties, never in this file) ---------- */
+function imsg(t){LB.imsg=t;const m=$('lbimsg');if(m)m.textContent=t}
+function lbInstUI(){const box=$('lbinb');if(!box)return;
+ if(!lbOnline()){box.innerHTML='<p class="small">Instructor tools work only in the game opened from the class link.</p>';return}
+ if(!LB.info){box.innerHTML=`<p class="small" style="margin:0">Type the instructor passcode set in the score script (INSTRUCTOR_CODE). Students never see these tools.</p><div class="row"><input id="lbipass" type="password" autocomplete="off" placeholder="Passcode" aria-label="Instructor passcode"><button id="lbigo">Unlock</button></div><p id="lbierr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p>`;
+  $('lbigo').onclick=()=>lbUnlock($('lbipass').value);$('lbipass').onkeydown=e=>{if(e.key==='Enter')$('lbigo').click()};return}
+ const I=LB.info,cls=LB.cls||lbCls()||(I.classes[0]&&I.classes[0].code)||'';
+ box.innerHTML=`<div class="row" style="align-items:end"><label class="small">Class to show<select id="lbicls">${I.classes.map(c=>`<option value="${esc(c.code)}" ${c.code===cls?'selected':''}>${esc(c.code)} · ${c.players} student${c.players===1?'':'s'}${c.listed?'':' (not on the list)'}</option>`).join('')}${I.classes.length?'':'<option value="">No classes yet</option>'}</select></label>
+  <a class="lbbtn g" href="${esc(I.url)}" target="_blank" rel="noopener">Open the sheet</a><button class="g" id="lbilock">Lock</button></div>
+  <p class="small" style="margin:4px 0">${I.open?'The Classes tab is empty, so any class code is accepted. Add codes below to limit it.':'Only codes on the Classes tab can join.'} Tap ✕ on the board to hide an entry (on Overall, it hides that student on every board). The rows stay in the sheet, marked hidden. To export, open the sheet and use File > Download.</p>
+  <div class="row"><input id="lbiadd" type="text" placeholder="New class code, like HVA-111-F26" aria-label="New class code" style="flex:1;min-width:180px"><button class="g" id="lbiaddgo">Add code</button><button class="lbred" id="lbireset">${LB.armReset?'Tap again to reset '+esc(cls):'Reset this section'}</button></div>
+  <p id="lbimsg" class="small" style="margin:0" aria-live="polite">${esc(LB.imsg||'')}</p>
+  <div id="lbihid"></div>
+  <h3 style="margin:14px 0 4px">Who has played</h3><div class="row" style="align-items:end"><label class="small">Show<select id="lbiuse"><option value="${esc(cls)}">${esc(cls||'this class')}</option><option value="*">Everyone, including players who never joined a class</option></select></label><button class="g" id="lbiusego">Refresh</button></div><div id="lbiusage" class="small">Loading…</div>`;
+ $('lbicls').onchange=()=>{LB.cls=$('lbicls').value;LB.armReset=0;lbLoad();lbInstUI()};
+ $('lbilock').onclick=()=>{LB.info=null;LB.pass='';try{sessionStorage.removeItem('cb2ipass')}catch(e){}lbInstUI();lbDraw()};
+ $('lbiaddgo').onclick=()=>{const c=$('lbiadd').value;lbCall('adminAddClass',[LB.pass,c],x=>{if(!x.ok){imsg(x.msg);return}imsg(x.already?`${x.code} is already on the list.`:`Added ${x.code}. Students can join with it now.`);lbUnlock(LB.pass,true)},()=>imsg('No connection.'))};
+ $('lbireset').onclick=()=>{if(!cls)return;if(!LB.armReset){LB.armReset=1;$('lbireset').textContent='Tap again to reset '+cls;setTimeout(()=>{if(LB.armReset){LB.armReset=0;const b=$('lbireset');if(b)b.textContent='Reset this section'}},6000);return}
+  LB.armReset=0;lbCall('adminReset',[LB.pass,cls],x=>{imsg(x.ok?`Moved ${x.moved} run${x.moved===1?'':'s'} from ${cls} to the Archive tab. Nothing was erased. The usage list for ${cls} starts over from now.`:x.msg);lbLoad();lbUnlock(LB.pass,true)},()=>imsg('No connection.'))};
+ $('lbiusego').onclick=lbUsage;$('lbiuse').onchange=lbUsage;lbUsage();lbHidden()}
+function lbUnlock(p,keep){const er=$('lbierr');if(!p){if(er)er.textContent='Type the passcode.';return}if(er)er.textContent='Checking…';
+ lbCall('adminInfo',[p],x=>{if(!x||!x.ok){LB.info=null;if($('lbierr'))$('lbierr').textContent=x&&x.msg||'That didn\'t work.';return}LB.pass=p;try{sessionStorage.setItem('cb2ipass',p)}catch(e){}LB.info=x;if(!LB.cls)LB.cls=lbCls()||(x.classes[0]&&x.classes[0].code)||'';lbInstUI();if(!keep)lbLoad();else lbDraw()},()=>{if($('lbierr'))$('lbierr').textContent='No connection to the sheet.'})}
+function lbHide(key){const bd=LB.tab,cls=LB.cls,e=(bd?(LB.b.boards[bd]||[]):LB.b.overall).find(e=>e.key===key);
+ lbCall('adminHide',[LB.pass,cls,bd||'',key],x=>{imsg(x.ok?`Hid ${e?e.name:'that'}'s entr${bd?'y on '+LBNAME[bd]:'ies on every board'}. The rows stay in the sheet, marked hidden.`:x.msg);lbLoad(true);lbHidden()},()=>{})}
+function lbHidden(){const box=$('lbihid');if(!box||!LB.cls)return;lbCall('adminHidden',[LB.pass,LB.cls],x=>{if(!x.ok||!x.list.length){box.innerHTML='';return}
+ box.innerHTML=`<h3 style="margin:12px 0 4px">Hidden in ${esc(LB.cls)}</h3>`+x.list.map(h=>`<div class="row" style="gap:8px;align-items:center"><span>${esc(h.name)} <span class="small">(${esc((h.names||h.boards).join(', '))})</span></span><button class="g" data-rest="${esc(h.key)}">Restore</button></div>`).join('');
+ box.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>lbCall('adminRestore',[LB.pass,LB.cls,b.dataset.rest],()=>{lbLoad(true);lbHidden()}))},()=>{})}
+function lbUsage(){const box=$('lbiusage'),sel=$('lbiuse');if(!box)return;const c=sel?sel.value:LB.cls;if(!c){box.textContent='Pick a class first.';return}box.textContent='Loading…';
+ const ago=ms=>{const m=Math.round((Date.now()-ms)/60000);return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} d ago`};
+ const EVN={open:'Opened the game',start:'Started',step:'Reached a step',left:'Left the tab',back:'Came back',quit:'Quit a job',finish:'Finished',join:'Joined',board:'Looked at the board'};
+ lbCall('adminUsage',[LB.pass,c],x=>{if(!x.ok){box.textContent=x.msg;return}if(!x.list.length){box.textContent=c==='*'?'No one has opened the game yet.':`No one in ${c} has opened the game${x.since?' since the last reset':''} yet.`;return}
+  box.innerHTML=`<p style="margin:2px 0 6px">${x.list.length} player${x.list.length>1?'s':''}. The Log tab in the sheet has every event.</p><table class="lbtab lbuse"><thead><tr><th>Name</th><th>Last seen</th><th>Visits</th><th class="nar">Time in game</th><th>Jobs started / finished</th><th class="nar">Boards finished</th><th>Last job activity</th></tr></thead><tbody>${x.list.map(u=>{const le=u.lastEv||{};
+   return`<tr><td>${u.name?esc(u.name):`<i>Not joined</i> <span class="small">(device ${esc(u.dev)})</span>`}${u.devices>1?` <span class="small">${u.devices} devices</span>`:''}</td><td title="${esc(new Date(u.last).toLocaleString())}">${ago(u.last)}</td><td>${u.sessions}</td><td class="nar">${u.minutes} min</td><td>${u.started} / ${u.finished}</td><td class="nar">${esc((u.boards||[]).map(b=>LBNAME[b]||b).join(', ')||'none')}</td><td>${esc(EVN[le.ev]||le.ev||'')}${le.boardName?` (${esc(le.boardName)})`:''}${le.detail?`: ${esc(le.detail)}`:''}</td></tr>`}).join('')}</tbody></table>`},()=>box.textContent='No connection.')}
+/* ---------- wiring ---------- */
+LB={sid:Math.random().toString(36).slice(2,10),dev:(()=>{let d=lbGet('cb2dev');if(!d){d=Math.random().toString(36).slice(2,10);lbSet('cb2dev',d)}return d})(),q:[],busy:false,b:null,tab:'',cls:'',pass:'',info:null,pending:null,joinCb:null,armReset:0,timer:null,last:null};
+try{LB.pass=sessionStorage.getItem('cb2ipass')||''}catch(e){}
+setInterval(lbFlush,20000);setInterval(lbWatch,1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){lbEv('left',G&&G.started&&!G.done?`Left the game during ${lbWhat()}: ${lbWhere()}`:'Left the game (no job in progress)',true)}else lbEv('back','',false)});
+$('lbb').onclick=()=>lbOpen();$('lbx').onclick=()=>{$('board').hidden=true;clearInterval(LB.timer)};$('lbrf').onclick=()=>lbLoad();$('lbj2').onclick=()=>lbJoin(()=>{LB.cls=lbCls();lbLoad()});
+$('jgo').onclick=lbJoinGo;$('jx').onclick=()=>{$('joindlg').hidden=true;LB.joinCb=null;lbSet('cb2joinskip',String(Date.now()))};['jnm','jcl'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter')lbJoinGo()});
+/* the debrief line's buttons (the report is redrawn, so listen on the report itself) */
+$('res').addEventListener('click',e=>{const t=e.target.closest('[data-lb]');if(!t)return;const a=t.dataset.lb;
+ if(a==='joinpost')lbJoin(()=>{const r=LB.pending;LB.pending=null;lbPost(r)});else if(a==='retry')lbPost(LB.last);else if(a==='see')lbOpen(t.dataset.bd||'')});
+if(lbOnline()){lbEv('open',`${innerWidth}×${innerHeight} ${/iPhone|Android.+Mobile/.test(navigator.userAgent)?'phone':/iPad|Android|Tablet/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))?'tablet':'computer'}${lbJoined()?'':' (not joined)'}`,true);
+ // ask once per visit; "Not now" keeps it quiet for 12 hours on this device
+ if(!lbJoined()&&!(Date.now()-(+lbGet('cb2joinskip')||0)<12*3600e3))setTimeout(()=>lbJoin(),400)}
+else{const lb=$('lbb');if(lb)lb.title='The class board is live from your class link'}
+window.__CB.LB=LB;window.__CB.lbWatch=lbWatch;window.__CB.lbScore=lbScore;window.__CB.lbParSec=lbParSec;window.__CB.lbRunData=lbRunData;
 </script>
 </body></html>
