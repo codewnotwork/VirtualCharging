@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Charging Bench Game v8.25</title>
+<title>Charging Bench Game v8.26</title>
 <meta name="claude:search" content="A refrigerant charging simulator for HVAC students. Put stubby gauges on an R-410A, R-454B or R-32 split air conditioner, tap the pipes and air for temperatures, read superheat or subcooling, and add or recover refrigerant to the manufacturer target. A Cycle X-Ray mode shows where the charge sits and the cycle on a pressure-enthalpy chart as charge, airflow and weather change. Drawn as a yard and basement bench with gauges, cylinder and scale.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <style>
@@ -295,7 +295,7 @@ details.items summary{cursor:pointer;font-weight:600;margin-top:12px}
 </head>
 <body>
 <header>
-<h1>Charging Bench<small id="vtag">v8.25</small></h1>
+<h1>Charging Bench<small id="vtag">v8.26</small></h1>
 <span id="sum"></span>
 <button id="tourb" class="g"><span class="wl">How to use</span><span class="sl">Help</span></button><button id="sgb" class="g"><span class="wl">Study guide</span><span class="sl">Guide</span></button>
 <button id="xrb" class="g" title="Cycle X-Ray: watch where the charge goes"><span class="wl">Cycle X-Ray</span><span class="sl">X-Ray</span></button><button id="jodh" class="g" title="Job of the day"><span class="wl">Job of the day</span><span class="sl">Today</span></button><button id="setb">Job setup</button>
@@ -310,9 +310,9 @@ details.items summary{cursor:pointer;font-weight:600;margin-top:12px}
 <p class="small" style="margin:0">One split A/C on R-410A (or R-454B, if you pick that unit), with a stubby gauge on each service port. The unit's charge is off by an unknown amount, or it may be right. Read the tag, take your readings, and charge it the way the manufacturer says. Pressures and temperatures come from a cycle model fitted to the manufacturer's own charging tables. Always follow the instructions that come with the real unit.</p>
 <label>Manufacturer method<select id="mk"><option value="R">Random each job</option><option value="CAR">Carrier (24ACB3/24ACC6 installation instructions)</option><option value="GDM">Goodman (GSX14 installation instructions, IO-258R)</option><option value="C54">Carrier family R-454B, TXV only (GA4SAN5 installation instructions): extra practice, not on the path</option><option value="G32">Goodman R-32, piston or TXV (IOG-4048C installation and service reference): extra practice, not on the path</option></select></label>
 <label>Indoor metering device<select id="mt"><option value="R">Random each job</option><option value="piston">Fixed orifice (piston)</option><option value="txv">Non-adjustable TXV</option></select></label>
-<label>Conditions<select id="cn"><option value="R">Random each job (about 1 job in 5 is a weigh-in day)</option><option value="fav">Always good charging weather</option><option value="weigh">Weigh-in day (outside the charging chart)</option><option value="diag">Diagnose first (advanced: something besides the charge may be wrong)</option></select></label>
+<label>Conditions<select id="cn"><option value="R">Random each job (always inside the charging range)</option><option value="diag">Diagnose first (advanced: something besides the charge may be wrong)</option></select></label>
 <label>Mode<select id="md"><option value="guided">Guided (lights up the next step and says why)</option><option value="practice" selected>Practice (checklist, readouts, superheat and subcooling worked out, Hint button)</option><option value="readings">Readings (pressures and temperatures shown: you work out superheat and subcooling)</option><option value="checkoff">Checkoff (no help: read the instruments)</option></select></label>
-<p class="small" id="glock" hidden style="margin:2px 0 0">The first three Guided jobs are set jobs: a new install, an overcharge and a weigh-in day. Manufacturer, metering device and conditions open up after them.</p>
+<p class="small" id="glock" hidden style="margin:2px 0 0">The first three Guided jobs are set jobs: a new install, an overcharge and an undercharge. Manufacturer, metering device and conditions open up after them.</p>
 <div class="jcode"><label>Job code (the same code gives the same job on any device)<input id="jcin" type="text" autocomplete="off" spellcheck="false" placeholder="C3-1A2B3C4D-0000"></label><div class="row"><button class="g" id="jcgo">Start the job in this code</button></div></div>
 <label>Your name (goes on the score report)<input id="nm" type="text" autocomplete="name"></label>
 <p id="sterr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p>
@@ -376,7 +376,7 @@ details.items summary{cursor:pointer;font-weight:600;margin-top:12px}
 <li><b>Wrap up.</b> Clear the hose of liquid first, then close the cylinder valve and the hose ball valve, take the hose off its tee, then take off the high stubby gauge, then the low one. A hose that comes off full of liquid blows that liquid out to the air: the report scores it under Hose cleared, and the hose warns you the moment it comes off its tee holding liquid.</li>
 <li><b>Repairs.</b> On Diagnose first jobs, the Job tab has Change the filter, Wash the outdoor coil, Temperature both sides of the drier and Pump down and replace the filter drier. Fix what the split, approach and drier temperatures point to, let it run, then check the charge.</li>
 <li><b>Frost and ice.</b> When the indoor coil runs below 32°F, the header shows "Frost on the indoor coil" (or "Indoor coil iced" when it is heavy), the coil gets a label and the superheat tile says "frost on coil". Frost makes charge readings wrong. Shut down and thaw it with the button in the Job tab (blower only, compressor off), then find the cause: low airflow or low charge. Changing the filter on a frosted coil thaws it at the same time. The final reading must be taken with the coil clear.</li>
-<li><b>Your path.</b> Guided runs three set jobs: a piston install by superheat, a TXV unit by subcooling, and a weigh-in day. Then two passes on your own in Practice, Readings and Checkoff (Practice and Checkoff need one superheat and one subcooling pass, and one pass where the charge had to change by at least 1 oz), then Diagnose first. Each job code counts once, and a pass with help doesn't count outside Guided. Once the path is done, the report lists your open goals, such as a clean pass on each unit.</li>
+<li><b>Your path.</b> Guided runs three set jobs: a piston install by superheat, a TXV unit by subcooling, and a short TXV unit. Then two passes on your own in Practice, Readings and Checkoff (Practice and Checkoff need one superheat and one subcooling pass, and one pass where the charge had to change by at least 1 oz), then Diagnose first. Each job code counts once, and a pass with help doesn't count outside Guided. Once the path is done, the report lists your open goals, such as a clean pass on each unit.</li>
 <li><b>Job of the day</b> (the Job of the day button in the header, or in Job setup): the same unit and weather for everyone today, and it always needs work. The mode changes each day. Your best result today and days in a row show in Job setup.</li>
 <li><b>Job codes.</b> Type a code in Job setup to replay a job. If the game has since replaced the unit that code drew (for example, one that would trip the high-pressure switch), the job tag says so.</li>
 <li><b>Cycle X-Ray</b> (header button): a separate mode with nothing scored. Set the charge (under, proper or over) first, then change indoor airflow, outdoor airflow, outdoor temperature and indoor load one at a time and watch where the refrigerant goes, what the gauges read and how the cycle moves on a pressure-enthalpy chart. After each job, the score report also shows a Cycle X-Ray of your job: the charge when you arrived, at pack-up and at the right charge.</li>
@@ -694,7 +694,7 @@ const G32={wb:[55,57,59,61,63,65,67,69,71],od:[60,65,70,75,80,85,90,95,100,105,1
    pressures and temperatures for any charge and weather. The game adds
    time (two time constants), hoses, manifold, cylinder, scale, recovery
    machine and instruments, and scores the outcome. */
-const VER='8.25',CODEV='C3';
+const VER='8.26',CODEV='C3';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let RNG=Math.random;const mulb=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -873,7 +873,9 @@ const DIAG_N=DIAGC.length-2;
 const LIE={new:['newdone'],newdone:['new'],newpart:['newdone','new'],low:['ok','leakfix'],leakfix:['low'],high:['ok'],ok:['low','high']};
 function draft(seed,sel){RNG=mulb(seed);
  const u=sel.mk==='R'?pick(['CAR','GDM']):sel.mk,mt0=sel.mt==='R'?pick(['piston','txv']):sel.mt,meter=UNIT[u].only||mt0,diag=sel.cn==='diag';// v8.13: the R-454B unit is TXV only (the draw still happens, so other codes keep their jobs)
- const want=sel.cn==='R'?(RNG()<.2?'weigh':'fav'):diag?'fav':sel.cn;
+ // v8.26 (Bryan): only deal jobs inside the manufacturers' charging ranges. Weather is always on the chart (piston) or in the charging range (TXV).
+ // Random still draws its old number so other codes keep their jobs; an old weigh-in code (or any other setting) now deals good charging weather.
+ if(sel.cn==='R')RNG();const want='fav';
  const J=pickConditions(u,meter,want);
  const L=pick([15,20,25,25,30,30,35,40,45,50]);
  const fav=favorable(J);
@@ -894,9 +896,9 @@ function draft(seed,sel){RNG=mulb(seed);
  // Drawn after everything above, so a code keeps its weather, line set and story. It takes the place of the fault on 4 in 10 Diagnose calls that had one; the charge is left about right.
  let ncF=0,lostF=.5,ice2=iced;if(diag&&fault&&RNG()<.4){fault=meter==='txv'?pick(['nc','nc','bulb','loose']):'nc';d=rnd(-1.5,1.5);ice2=false;ncF=rnd(.18,.3);lostF=rnd(.35,.5)}
  return{seed,sel,u,meter,J,L,fav,kind,d,fault,diag,story,adder,comp:ice2?DIAG_N+comp%2:comp,comp0:comp,iced:ice2,ncF,lostF}}
-/* the first three guided jobs: one addition on a piston new install (superheat), then a recovery on a TXV unit (subcooling), then a weigh-in day */
+/* the first three guided jobs: one addition on a piston new install (superheat), then a recovery on a TXV unit (subcooling), then an undercharged TXV unit (v8.26: was a weigh-in day) */
 // v8.4: the set jobs tell the plain story (cycle 6 #6), and the first two must start outside the range (checked after calibration, cycle 6 #5)
-const GUIDED_FIRST=[D=>D.kind==='new'&&D.story==='new'&&D.fav&&D.L===25&&D.meter==='piston'&&D.J.od>=78&&D.J.od<=92,D=>D.kind==='high'&&D.story==='high'&&D.fav&&D.meter==='txv',D=>!D.fav];
+const GUIDED_FIRST=[D=>D.kind==='new'&&D.story==='new'&&D.fav&&D.L===25&&D.meter==='piston'&&D.J.od>=78&&D.J.od<=92,D=>D.kind==='high'&&D.story==='high'&&D.fav&&D.meter==='txv',D=>D.kind==='low'&&D.story==='low'&&D.fav&&D.meter==='txv'];// v8.26: third set job is a short TXV unit (was a weigh-in day)
 function newJob(o={}){HKEY='';HLVL=0;HQK='';
  const sel=o.sel||{mk:$('mk').value,mt:$('mt').value,cn:$('cn').value},mode=o.mode||$('md').value;
  let seed=o.seed;
@@ -2115,7 +2117,7 @@ function instHtml(){return`<ul>
 <li><b>Calibration offset.</b> At the right charge, the game reads exactly the chart superheat (piston) or the plate subcooling (TXV) for that day's weather. The model supplies how far the readings move per ounce away from the right charge. This keeps the game honest to the manufacturer's numbers while the physics supplies the sensitivity.</li>
 <li><b>Charge sensitivity</b> (Carrier-method piston unit, 95°F outdoor, 67°F WB, chart value 10°F): 4 oz short reads about 14°F superheat, 8 oz short about 17°F, 12 oz short about 19°F; 4 oz over about 6°F, 8 oz over about 3°F (flooding). Close to 1°F per ounce near the right charge in most weather. The Texas A&M lab unit (R-22, 140 oz) was steeper: 8°F at full charge, 19°F at 5% (about 7 oz) short. Units differ; the game sits on the gentle side so a careful student can find the target. TXV units: about 0.5 to 0.6°F of subcooling per ounce near the right charge, with superheat steady until the charge is far short.</li>
 <li><b>Time (v8.9 on).</b> Pressures move 80% of the way with a 30 second time constant and the rest with the redistribution constant. Line temperatures move 55% with 40 seconds and the rest with the redistribution constant, then through the clamp's own lag (75 seconds, pipe and clamp mass). Redistribution (where the liquid ends up, which is what really moves piston superheat and TXV subcooling) has a 240 second time constant: about 90% there at 10 minutes, and within 0.3°F and 1 psi of settled for a 1.5 oz change at the manufacturer's 10 to 20 minute wait. Liquid metered into the suction port bumps suction pressure up and cools the suction line for 30 to 60 seconds (40 second decay). Auto speed runs the clock 10x to 60x while the unit settles and drops to 1x whenever refrigerant moves. These time constants are a teaching choice, not measured data; the settled values are the model's steady state.</li>
-<li><b>Jobs.</b> Conditions are drawn on the chart grid so the target is a single chart cell (no interpolation). Piston jobs skip chart cells above 25°F: in cool, humid weather the model (like a real unit) moves under half a degree per ounce there, so the superheat method can't tell a 1 lb shortage from the right charge. About 1 job in 5 is a weigh-in day: a dash in the chart, Carrier TXV outside 70 to 100°F outdoor, or Goodman under 60°F. The charge starts as factory charge only (new install, with the line set adder missing), short 8 to 28 oz (leak repaired), over 6 to 16 oz (topped off), or right.</li>
+<li><b>Jobs.</b> Conditions are drawn on the chart grid so the target is a single chart cell (no interpolation). Piston jobs skip chart cells above 25°F: in cool, humid weather the model (like a real unit) moves under half a degree per ounce there, so the superheat method can't tell a 1 lb shortage from the right charge. Since v8.26 every job is dealt inside the manufacturer's charging range: never a dash in the chart, Carrier TXV outside 70 to 100°F outdoor, or Goodman under 60°F. The weigh-in method stays in the worksheet and the Study guide as field knowledge. The charge starts as factory charge only (new install, with the line set adder missing), short 8 to 28 oz (leak repaired), over 6 to 16 oz (topped off), or right.</li>
 <li><b>Bench, v8.21 (Bryan).</b> The cylinder and the recovery machine come out of the truck only when the student asks, and go where the student taps on the grass. Probes stay on once placed and read live. The indoor unit is an upflow air handler in a basement, with a cased coil, supply plenum and trunk, return drop and filter. The condenser fan and the blower turn while the unit runs, with warm air and heat shimmer off the top.</li>
 <li><b>Hose contents follow hose pressure, v8.20.</b> Full of liquid (about 1.7 oz) at cylinder pressure: cylinder open, or the ball valve shut with the cylinder open or cracked. Metered through a cracked cylinder valve, the liquid flashes at the valve, so the hose holds about 0.45 oz and the low stubby reads a few to about 20 psi over suction. The 0.45 oz and the pressure rise are estimates (field fidelity review, Addendum 18), not from a published source.</li>
 <li><b>Stubby hookup, v8.18.</b> Liquid is metered with the cylinder valve (closed, cracked, open); the hose's ball valve is on or off. The hose holds about 1.7 oz of liquid: it fills while liquid charges or while it sits open on the liquid tee, clears into the running suction side with the cylinder closed and the ball valve open, goes to the recovery machine when the machine pulls it, and vents if a hose end comes off with it inside. Best practice item: Hose cleared into the suction side. A tap needs 10 unit seconds on the spot (played at 4x); a tap taken while refrigerant moves does not hold.</li>
@@ -2159,7 +2161,7 @@ function openGoals(){const h=LS.get('cb2hist')||[],g=[];for(const t of TYPES)if(
  // v8.10 (cycle 8 #2): when the first goals are all met, the next tier is a clean pass in Checkoff on each unit and meter, then a faster time
  if(!g.length){for(const t of TYPES)if(t.cn!=='weigh'&&!h.some(x=>x.tier==='Clean pass'&&x.mode==='checkoff'&&!x.diag&&x.u===t.mk&&x.meter===t.mt&&x.rm!=='wt'))g.push(`a Checkoff clean pass on a ${t.l}`);
   if(!g.length)g.push('beat your best time on any unit in Checkoff, and keep your Job of the day streak going')}return g.slice(0,4)}
-const TYPES=[{mk:'CAR',mt:'piston',cn:'fav',l:'Carrier piston'},{mk:'CAR',mt:'txv',cn:'fav',l:'Carrier TXV'},{mk:'GDM',mt:'piston',cn:'fav',l:'Goodman piston'},{mk:'GDM',mt:'txv',cn:'fav',l:'Goodman TXV'},{mk:'R',mt:'R',cn:'weigh',l:'weigh-in day'}];
+const TYPES=[{mk:'CAR',mt:'piston',cn:'fav',l:'Carrier piston'},{mk:'CAR',mt:'txv',cn:'fav',l:'Carrier TXV'},{mk:'GDM',mt:'piston',cn:'fav',l:'Goodman piston'},{mk:'GDM',mt:'txv',cn:'fav',l:'Goodman TXV'}];
 function nextPlan(){if(!G||!G.res)return null;const h=LS.get('cb2hist')||[];let mode=G.mode;
  const jodDone=h.some(x=>x.jod===jodKey()&&x.pass);
  if(pathDone()&&(G.jod||jodDone)){const t=TYPES.find(t=>t.cn!=='weigh'&&!h.some(x=>x.tier==='Clean pass'&&x.mode==='checkoff'&&!x.diag&&x.u===t.mk&&x.meter===t.mt&&x.rm!=='wt'));
@@ -2192,7 +2194,7 @@ function recTable(){const h=LS.get('cb2hist')||[];if(!h.length)return'<p class="
  const cell=(f)=>{const a=h.filter(f),p=a.filter(x=>x.pass).length;return a.length?`${p} of ${a.length}`:'·'};
  let t=`<table class="ct"><tr><th>Passes / tries</th>${md.map(m=>`<th>${modeName(m)}</th>`).join('')}</tr>`;
  for(const [u,mt,l] of rows)t+=`<tr><th>${l}</th>${md.map(m=>`<td>${cell(x=>x.u===u&&x.meter===mt&&x.rm!=='wt'&&!x.diag&&x.mode===m)}</td>`).join('')}</tr>`;
- t+=`<tr><th>Weigh-in days</th>${md.map(m=>`<td>${cell(x=>x.rm==='wt'&&!x.diag&&x.mode===m)}</td>`).join('')}</tr><tr><th>Diagnose first</th>${md.map(m=>`<td>${cell(x=>x.diag&&x.mode===m)}</td>`).join('')}</tr></table>`;
+ t+=`<tr><th>Diagnose first</th>${md.map(m=>`<td>${cell(x=>x.diag&&x.mode===m)}</td>`).join('')}</tr></table>`;
  return t+`<p class="small" style="margin:4px 0 0">Kept in this browser only. Clearing site data erases it.</p>`}
 /* job of the day: the same unit and weather for everyone, from today's date */
 function jodKey(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
