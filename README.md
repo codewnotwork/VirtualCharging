@@ -8,4 +8,4 @@ Nothing to install or download. Works on a computer, Chromebook or tablet (turn 
 
 This repository holds only the published game. Each new version replaces `index.html`, so the link above always opens the latest one.
 
-Current version: v8.21
+Current version: v8.22
