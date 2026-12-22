@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Charging Bench Game v9</title>
+<title>Charging Bench Game v9.1</title>
 <meta name="claude:search" content="A refrigerant charging simulator for HVAC students. Put stubby gauges on an R-410A, R-454B or R-32 split air conditioner, tap the pipes and air for temperatures, read superheat or subcooling, and add or recover refrigerant to the manufacturer target. 13 levels with stars, a guided coach and a scored report. X-Ray shows liquid, mix and vapor moving inside the pipes and coils of an illustrated outdoor unit and furnace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <style>
@@ -420,7 +420,7 @@ body.fs .zbar .fsb{background:#1C2023;color:#fff;border-color:#1C2023}
 <li><b>Wrap up.</b> Clear the hose of liquid first, then close the cylinder valve and the hose ball valve, take the hose off its tee, then take off the high stubby gauge, then the low one. A hose that comes off full of liquid blows that liquid out to the air: the report scores it under Hose cleared, and the hose warns you the moment it comes off its tee holding liquid.</li>
 <li><b>Repairs.</b> On Diagnose jobs, the Job tab has Change the filter, Wash the outdoor coil, Temperature both sides of the drier and Pump down and replace the filter drier. Fix what the split, approach and drier temperatures point to, let it run, then check the charge.</li>
 <li><b>Frost and ice.</b> When the indoor coil runs below 32°F, the header shows "Frost on the indoor coil" (or "Indoor coil iced" when it is heavy), the coil gets a label and the superheat tile says "frost on coil". Frost makes charge readings wrong. Shut down and thaw it with the button in the Job tab (blower only, compressor off), then find the cause: low airflow or low charge. Changing the filter on a frosted coil thaws it at the same time. The final reading must be taken with the coil clear.</li>
-<li><b>X-Ray on the bench.</b> The X-Ray button shows the refrigerant inside this job's own system while it runs: solid is liquid, bubbles are a mix, hollow is vapor. Red and orange are the high side, blue is the low side. Tap a pipe or a coil for a card with its name and live numbers, or ? for the key. While X-Ray is on, a tap on a line opens its card instead of placing a clamp. It is not available in Checkoff until the job is scored.</li>
+<li><b>X-Ray on the bench.</b> The X-Ray button shows the refrigerant inside this job's own system while it runs: solid is liquid, bubbles are a mix, hollow is vapor. Red and orange are the high side, blue is the low side. Tap a pipe or a coil for a card with its name and live numbers, or ? for the key. While X-Ray is on, a tap on a line opens its card instead of placing a clamp. On your own, a card shows superheat or subcooling only once your own gauge and clamp for it are on. X-Ray and the Cycle X-Ray lab are not available in Checkoff until the job is scored.</li>
 <li><b>Job of the day</b> (in the header and on the Levels screen): the same unit and weather for everyone today, and it always needs work. The mode changes each day. Play on more days in a row to build a streak. Weekends don't break it.</li>
 <li><b>Job codes.</b> Type a code in Job setup to replay a job. If the game has since replaced the unit that code drew (for example, one that would trip the high-pressure switch), the job tag says so.</li>
 <li><b>Cycle X-Ray</b> (header button): a separate mode with nothing scored. Set the charge first (Undercharged, Proper or Overcharged), then change indoor airflow, outdoor airflow, outdoor temperature and indoor load one at a time and watch where the refrigerant goes and what the gauges read. After each job, the score report also shows a Cycle X-Ray of your job: the charge when you arrived, at pack-up and at the right charge.</li>
@@ -759,7 +759,7 @@ const G32={wb:[55,57,59,61,63,65,67,69,71],od:[60,65,70,75,80,85,90,95,100,105,1
    pressures and temperatures for any charge and weather. The game adds
    time (two time constants), hoses, manifold, cylinder, scale, recovery
    machine and instruments, and scores the outcome. */
-const VER='9',CODEV='C3';
+const VER='9.1',CODEV='C3';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let RNG=Math.random;const mulb=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -1443,7 +1443,7 @@ function lineFt(k,s){const P=LINEP[k];return s<=CLAMP0?s/CLAMP0*.5:.5+(s-CLAMP0)
 /* how many °F the pipe reads above (or below) the service valve, s units along the line */
 function lineDelta(k,s){if(!s||s<=CLAMP0)return 0;const P=LINEP[k],T0=V(k==='cs'?'Ts':'Tl'),tb=G.idb-5,w=G.lw??(G.run?1:0);
  const inside=xAt(P,s/P.L)[0]>WALLX,off=inside?tb-T0:0;let run=0;
- if(w>.01){const ss=ssAt(G.M),m=Math.max(60,ss.raw.mdot||0),ref=G.S.ref,e=MODEL.sat(ref,tDew(V('Pl'))),floor=tDew(V('Pl')),top=tBub(V('Ph'));
+ if(w>.01){const ss=ssAt(G.M),m=Math.max(60,ss.raw.mdot||0),ref=G.S.ref,e=MODEL.sat(ref,tDew(V('Pl'))),floor=tDew(V('Pl')),top=Math.max(T0,tBub(V('Ph')));// v9.1: never a step down from the valve reading
   const cp=k==='cs'?e.cpv:MODEL.sat(ref,Math.min(150,top)).cpl,ua=LINEUA[k],N=30;let T=T0;
   for(let i=0;i<N;i++){const a=CLAMP0+(s-CLAMP0)*i/N,b=CLAMP0+(s-CLAMP0)*(i+1)/N,ft=lineFt(k,b)-lineFt(k,a),amb=xAt(P,(a+b)/2/P.L)[0]>WALLX?tb:G.od,d=ua*(amb-T)/(m*cp)*ft;
    // suction gas flows toward the valve and picks up heat on the way, so the pipe is colder upstream; liquid flows away from the valve
@@ -1584,15 +1584,15 @@ function draw(){const g=[],M=meas(),gg=gauges(),F=G.fl||{},run=G.run||!!(G.hps&&
  // cylinder valve: a larger target above the hose
  if(out('C'))g.push(`<g transform="translate(${G.place.C[0]} ${G.place.C[1]}) scale(${CS}) translate(-480 -639)">`+hit('knob','C',G.cyl.inv?`<rect x="443" y="542" width="76" height="60" fill="transparent"/>`:`<rect x="442" y="455" width="34" height="45" fill="transparent"/>`,'Cylinder valve: pick closed, cracked or open')+'</g>');
  // ---- the suction and liquid lines take a clamp anywhere along them (drawn after the cylinder valve so a tap wins); in X-Ray they open a card instead
- g.push(lineClamp('cs'),lineClamp('cl'),XRAY?xrHits():lineHit('cs')+lineHit('cl'));
+ g.push(lineClamp('cs'),lineClamp('cl'),XRAY?xrHits()+hit('tag','','<rect x="84" y="404" width="118" height="88" fill="transparent"/>','Data plate: read the job tag')+hit('inst','od','<rect x="0" y="300" width="58" height="104" fill="transparent"/>','Outdoor air probe'):lineHit('cs')+lineHit('cl'));
  // ---- stubby gauges on flare tees
  const stem=(on,pts,col)=>on?pipe(pts,5,'#c9a85a',.3):'';
- g.push(stem(G.hose.B,[PT.sucPort,[366,440],[372,436],[412,398]]),stem(G.hose.R,[PT.liqPort,[362,350]]));
+ g.push('<g pointer-events="none">',stem(G.hose.B,[PT.sucPort,[366,440],[372,436],[412,398]]),stem(G.hose.R,[PT.liqPort,[362,350]]),'</g>');
  if(G.hose.B)g.push(`<rect x="${PT.teeL[0]-5}" y="${PT.teeL[1]-5}" width="10" height="10" fill="#c9a85a" stroke="#6b5a2e"/><rect x="${PT.teeL[0]+4}" y="${PT.teeL[1]-3}" width="${PT.hL[0]-PT.teeL[0]-4}" height="6" fill="#c9a85a" stroke="#6b5a2e"/>`);
  if(G.hose.R)g.push(`<rect x="${PT.teeH[0]-5}" y="${PT.teeH[1]-5}" width="10" height="10" fill="#c9a85a" stroke="#6b5a2e"/><rect x="${PT.teeH[0]+4}" y="${PT.teeH[1]-3}" width="${PT.hH[0]-PT.teeH[0]-4}" height="6" fill="#c9a85a" stroke="#6b5a2e"/>`);
  g.push(G.hose.B?hit('zoom','L',gauge(PT.gL[0],PT.gL[1],28,gg.L,'lo','Low','#1f6fd1',ZM.k>=1.8),'Low-side stubby gauge: see it close up'):'');
  g.push(G.hose.R?hit('zoom','H',gauge(PT.gH[0],PT.gH[1],26,gg.H,'hi','High','#d0342c',ZM.k>=1.8),'High-side stubby gauge: see it close up'):'');
- if(G.hose.B)g.push(hit('hoseB','',`<path d="M366 446 L372 436 L410 400" stroke="transparent" stroke-width="14" fill="none"/>`,'Take the low stubby gauge off the suction port'));
+ if(G.hose.B)g.push(hit('hoseB','',`<path d="M366 457 V446 M395 414 L410 400" stroke="transparent" stroke-width="14" fill="none"/>`,'Take the low stubby gauge off the suction port'));
  if(G.hose.R)g.push(hit('hoseR','',`<path d="M362 409 L362 356" stroke="transparent" stroke-width="14" fill="none"/>`,'Take the high stubby gauge off the liquid port'));
  // ---- the hose ball valve at its port end (or the purge, with Purge hose picked)
  if(hoseOut){const a=G.hose.P==='park'?0:kAmt(G.hose.P),[ex,ey]=pe,tl=G.tool==='crack';
@@ -1698,7 +1698,7 @@ function xrLabels(z,L,calc,oz){if(!z)return chip(201,186,'UNIT OFF · refrigeran
  const {wet,fl,sat,ds,cd}=xrZones(z),lab=[],o=k=>oz&&oz[k]?` · ${oz[k]}`:'';
  lab.push(chip(201,xrGapY(0),`DESUPERHEATING · ${Math.round(z.Tdis)}°F → ${Math.round(L.Tc)}°F`,XK.hvap,'#1C2023'));
  lab.push(chip(201,xrGapY(clamp(Math.round(xrRow(ds+cd*.5)-.5),2,XCROWS-4)),`CONDENSING · mix at ${Math.round(L.Tc)}°F${o('cond')}`,XK.cmix,'#1C2023'));
- lab.push(sat||L.SC<.7?chip(201,xrGapY(XCROWS-2),'NO SUBCOOLING · no liquid to cool',XK.liq,'#fff'):chip(201,xrGapY(XCROWS-2),calc?`SUBCOOLING · liquid ${L.SC.toFixed(0)}°F below ${Math.round(L.Tc)}°F`:'SUBCOOLING · all liquid',XK.liq,'#fff'));
+ lab.push(sat||L.SC<.7?chip(201,xrGapY(XCROWS-2),'NO SUBCOOLING · no liquid to cool',XK.liq,'#fff'):chip(201,xrGapY(XCROWS-2),xrShows(calc,'sc')?`SUBCOOLING · liquid ${L.SC.toFixed(0)}°F below ${Math.round(L.Tc)}°F`:'SUBCOOLING · all liquid',XK.liq,'#fff'));
  lab.push(chip(150,541,`COMPRESSOR · ${Math.round(L.Pl)} → ${Math.round(L.Ph)} psig${o('comp')}`,'#ffffff','#1C2023'));
  lab.push(chip(548,252,(wet?'SUCTION · floodback: mix':`SUCTION · vapor ${Math.round(L.Ts)}°F`)+o('sl'),wet?XK.bmix:XK.svap,wet?'#fff':'#1C2023'));
  lab.push(chip(548,270,`LIQUID · ${sat?'saturated':Math.round(L.Tl)+'°F'}${fl?' · flash gas':''}${o('ll')}`,sat?XK.cmix:XK.liq,sat?'#1C2023':'#fff'));
@@ -1720,12 +1720,12 @@ function xrCard(k,f,z,L,o){const F=v=>`${r1(v).toFixed(1)}°F`,P=v=>`${Math.roun
  else if(k==='comp'){s=q.wet?'mb':'vh';st=q.wet?'Liquid is coming back to it':'Vapor in, hot gas out';rows.push(['Suction',P(L.Pl)],['Discharge',P(L.Ph)],['Discharge temperature',`${Math.round(z.Tdis)}°F`]);if(oz.comp)rows.push(['Holds, with its oil',oz.comp]);why=q.wet?'A compressor pumps vapor. Liquid coming back washes out its oil and can break it.':'It pulls low-pressure vapor in and squeezes it to high pressure.'}
  else if(k==='cond'){if(f<q.ds){name='Condenser: desuperheating';s='vh';st='Vapor cooling down';rows.push(['Pressure',P(L.Ph)],['Cools from',`${Math.round(z.Tdis)}°F to ${Math.round(L.Tc)}°F`]);why='The hot gas has to cool to its saturation temperature before any of it can condense.'}
   else if(f<q.ds+q.cd){name='Condenser: condensing';s='mc';st='Saturated mix turning to liquid';rows.push(['Pressure',P(L.Ph)],['Saturation temperature',F(L.Tc)]);if(oz.cond)rows.push(['Condenser holds',oz.cond]);why='Vapor turns to liquid at one temperature. Most of the heat leaves here.'}
-  else{name='Condenser: subcooling';s='l';st='Liquid cooling below saturation';rows.push(['Pressure',P(L.Ph)],['Saturation temperature',F(L.Tc)]);if(o.calc)rows.push(['Subcooling',F(L.SC)]);why='More charge backs up more liquid here, and subcooling goes up.'}}
- else if(k==='liq'){s=q.sat?'mc':'l';st=q.sat?'Saturated mix: not all liquid':q.fl&&f>.85?'Liquid starting to flash':'Liquid';rows.push(['Pressure',P(L.Ph)],['Temperature here',F(o.lineT('cl'))]);if(o.calc)rows.push(['Subcooling at the valve',F(Math.max(0,L.SC))]);if(oz.ll)rows.push(['Holds',oz.ll]);why=q.fl?'Flash gas is reaching the metering device, so it can\'t feed the coil fully.':'Subcooled liquid on its way to the metering device.'}
+  else{name='Condenser: subcooling';s='l';st='Liquid cooling below saturation';rows.push(['Pressure',P(L.Ph)],['Saturation temperature',F(L.Tc)]);if(xrShows(o.calc,'sc'))rows.push(['Subcooling',F(L.SC)]);why='More charge backs up more liquid here, and subcooling goes up.'}}
+ else if(k==='liq'){s=q.sat?'mc':'l';st=q.sat?'Saturated mix: not all liquid':q.fl&&f>.85?'Liquid starting to flash':'Liquid';rows.push(['Pressure',P(L.Ph)],['Temperature here',F(o.lineT('cl'))]);if(xrShows(o.calc,'sc'))rows.push(['Subcooling at the valve',F(Math.max(0,L.SC))]);if(oz.ll)rows.push(['Holds',oz.ll]);why=q.fl?'Flash gas is reaching the metering device, so it can\'t feed the coil fully.':'Subcooled liquid on its way to the metering device.'}
  else if(k==='met'){name=o.meter==='txv'?'TXV':'Piston';s='mb';st='Liquid in, cold mix out';rows.push(['Pressure in',P(L.Ph)],['Pressure out',P(L.Pl)],['Temperature out',F(L.Te)]);why=o.meter==='txv'?'It opens and closes to hold superheat at the coil outlet. That is why a TXV unit is charged by subcooling.':'A fixed hole. Superheat moves with the charge, so a piston unit is charged by superheat.'}
  else if(k==='evap'){if(q.wet||f<=q.fe){name='Evaporator: boiling';s='mb';st='Saturated mix boiling off';rows.push(['Pressure',P(L.Pl)],['Saturation temperature',F(L.Te)]);if(oz.evap)rows.push(['Evaporator holds',oz.evap]);why=q.wet?'The coil can\'t boil everything it is fed, so liquid leaves the coil.':'The liquid boils and picks up heat from the house air.'}
-  else{name='Evaporator: superheating';s='vs';st='Vapor warming up';rows.push(['Pressure',P(L.Pl)],['Saturation temperature',F(L.Te)]);if(o.calc)rows.push(['Superheat at the valve',F(Math.max(0,L.SH))]);why='All the liquid is gone. Vapor picks up little heat, so a coil with a long superheat zone is starved.'}}
- else{s=q.wet?'mb':'vs';st=q.wet?'Floodback: mix with liquid in it':'Vapor';rows.push(['Pressure',P(L.Pl)],['Temperature here',F(o.lineT('cs'))]);if(o.calc)rows.push(['Superheat at the valve',F(Math.max(0,L.SH))]);if(oz.sl)rows.push(['Holds',oz.sl]);why=q.wet?'Liquid is still in the line and heading for the compressor.':'The insulation stays dark because the vapor is only inside the copper.'}
+  else{name='Evaporator: superheating';s='vs';st='Vapor warming up';rows.push(['Pressure',P(L.Pl)],['Saturation temperature',F(L.Te)]);if(xrShows(o.calc,'sh'))rows.push(['Superheat at the valve',F(Math.max(0,L.SH))]);why='All the liquid is gone. Vapor picks up little heat, so a coil with a long superheat zone is starved.'}}
+ else{s=q.wet?'mb':'vs';st=q.wet?'Floodback: mix with liquid in it':'Vapor';rows.push(['Pressure',P(L.Pl)],['Temperature here',F(o.lineT('cs'))]);if(xrShows(o.calc,'sh'))rows.push(['Superheat at the valve',F(Math.max(0,L.SH))]);if(oz.sl)rows.push(['Holds',oz.sl]);why=q.wet?'Liquid is still in the line and heading for the compressor.':'The insulation stays dark because the vapor is only inside the copper.'}
  return{name,sw:sw[s],st,rows,why}}
 const xrCardHtml=c=>`<div class="xpch"><svg viewBox="0 0 32 14" aria-hidden="true">${xrPhase(c.sw)}</svg><b>${esc(c.name)}</b><button type="button" class="g" data-xpx aria-label="Close this card">✕</button></div><div class="xpcs">${esc(c.st)}</div><table>${c.rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="num">${esc(b)}</td></tr>`).join('')}</table><p>${esc(c.why)}</p>`;
 /* the parts you can tap in X-Ray: wide clear strokes over the pipes. a = the hit's action name */
@@ -1740,15 +1740,17 @@ function xrFrac(k,x,y){if(k==='evap'){const P=XEV[x<(XMF.case.x0+XMF.case.x1)/2?
 function xrTap(k,pt){const at=pt||{x:{dis:67,cond:201,liq:520,met:XMF.MET[0],evap:XMF.MET[0]-30,suc:520,comp:130}[k],y:{dis:360,cond:366,liq:432,met:XMF.MET[1],evap:250,suc:470,comp:480}[k]};
  if(XPC&&XPC.k===k&&Math.hypot(XPC.x-at.x,XPC.y-at.y)<14){XPC=null}else XPC={k,x:at.x,y:at.y,f:xrFrac(k,at.x,at.y)};xmDraw()}
 function xrJobCard(){const z=xrZ(),L=xrLive(),r=G.run?ssAt(G.M).raw:null,o=v=>`about ${Math.round((v||0)*16)} oz`,iv=r&&r.inv;
- return xrCard(XPC.k,XPC.f,z,L,{calc:calcShown()||G.done,meter:G.meter,lineT:k=>lineTemp(k,xNear(LINEP[k],XPC.x,XPC.y)),oz:iv?{cond:o(iv.cond),evap:o(iv.evap)}:{}})}
+ return xrCard(XPC.k,XPC.f,z,L,{calc:xrCalc(),meter:G.meter,lineT:k=>lineTemp(k,xNear(LINEP[k],XPC.x,XPC.y)),oz:iv?{cond:o(iv.cond),evap:o(iv.evap)}:{}})}
+/* v9.1: on your own, X-Ray shows superheat or subcooling only once the student's own gauge and clamp for it are on, the same as the side panel */
+const xrCalc=()=>{if(G.done||G.mode==='guided')return true;if(!calcShown())return false;const m=meas();return{sh:m.SH!=null,sc:m.SC!=null}},xrShows=(c,k)=>c===true||!!(c&&c[k]);
 const xrCan=()=>!!G&&(G.mode!=='checkoff'||G.done);
 let XFILTON=null;
 function xmDraw(){const L1=$('xrl');if(!L1)return;if(XRAY&&!xrCan()){XRAY=false;XPC=null}
  if(XFILTON!==XRAY){XFILTON=XRAY;for(const id of['art','anim'])if(XRAY)$(id).setAttribute('filter','url(#xrfilt)');else $(id).removeAttribute('filter');
   const b=$('xrt');b.setAttribute('aria-pressed',XRAY);b.textContent=XRAY?'X-Ray: on':'X-Ray';$('xrlb').hidden=!XRAY;$('xrq').hidden=!XRAY;if(!XRAY){XPC=null;XKEY=false}$('bw').classList.toggle('xray',XRAY)}
- $('xrt').hidden=!xrCan();const kp=$('xrkey');if(kp.hidden===(XRAY&&XKEY))kp.hidden=!(XRAY&&XKEY);
+ $('xrt').hidden=!xrCan();{const b=$('xrb'),no=!xrCan();if(b.disabled!==no){b.disabled=no;b.title=no?'Cycle X-Ray opens again once this Checkoff is scored':'Cycle X-Ray: watch where the charge goes'}}const kp=$('xrkey');if(kp.hidden===(XRAY&&XKEY))kp.hidden=!(XRAY&&XKEY);
  const cd=$('xpc');if(!XRAY){layerSet(L1,'');cd.hidden=true;return}
- const z=xrZ(),L=xrLive(),calc=calcShown()||G.done,iv=G.run?ssAt(G.M).raw.inv:null,sel=XPC?`<circle cx="${XPC.x.toFixed(1)}" cy="${XPC.y.toFixed(1)}" r="9" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="${XPC.x.toFixed(1)}" cy="${XPC.y.toFixed(1)}" r="9" fill="none" stroke="#1C2023" stroke-width="1"/>`:'';
+ const z=xrZ(),L=xrLive(),calc=xrCalc(),iv=G.run?ssAt(G.M).raw.inv:null,sel=XPC?`<circle cx="${XPC.x.toFixed(1)}" cy="${XPC.y.toFixed(1)}" r="9" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="${XPC.x.toFixed(1)}" cy="${XPC.y.toFixed(1)}" r="9" fill="none" stroke="#1C2023" stroke-width="1"/>`:'';
  layerSet(L1,xrPipes(z));layerSet($('xrlt'),(XLAB?xrLabels(z,L,calc,iv?{cond:Math.round(iv.cond*16)+' oz'}:null):'')+sel);
  if(!XPC){cd.hidden=true;return}
  const h=xrCardHtml(xrJobCard()),sg=h.replace(/animation-delay:[^"]*/g,'');if(cd._s!==sg){cd._s=sg;cd.innerHTML=h}if(cd.hidden)cd.hidden=false;xrPlace(cd,$('bench'),$('bw'),XPC)}
@@ -1988,7 +1990,7 @@ function hosePick(){const P=$('hosep');if(!P)return;if(!HOSEP||G.done){P.hidden=
  <div class="hpc" role="group" aria-label="Which hose">${['R','B','Y'].map(c=>`<button class="g hpb ${H.C===c?'sel':''}" id="th${c}" aria-pressed="${H.C===c}" ${busy&&H.C!==c?'disabled':''}>${TH('58 14',thHose(7,{R:'#d0342c',B:'#1f6fd1',Y:'#e0b000'}[c]))}<span>${HNAME[c]}</span></button>`).join('')}</div>
  <div class="hpe"><span>Ball valve end</span>${b('tPL',H.P==='L','Suction tee')}${b('tPH',H.P==='H','Liquid tee')}<span>Other end</span>${b('tYc',H.Y==='cyl','Cylinder')}${b('tYr',H.Y==='rec','Recovery')}</div>
  <p class="small">${busy?'Take both ends off to change hoses.':'Any of the three does the job: the color is only a label. Yellow is the usual charging hose.'}</p>`;
- P.hidden=false;const go=(a,x)=>{act(a,x);if(G.hose.P!=='park'&&G.hose.Y!=='park'){HOSEP=false;hosePick();render()}};
+ P.hidden=false;const ends=()=>(G.hose.P!=='park')+(G.hose.Y!=='park'),go=(a,x)=>{const n=ends();act(a,x);if(ends()===2||ends()<n){/* v9.1: also out of the way once an end comes off, so it can't cover the gauges at wrap-up */HOSEP=false;hosePick();render()}};
  $('hpx').onclick=()=>{HOSEP=false;render()};for(const c of['R','B','Y'])$('th'+c).onclick=()=>act('hoseC',c);
  $('tPL').onclick=()=>go('hoseP','L');$('tPH').onclick=()=>go('hoseP','H');$('tYc').onclick=()=>go('hoseY','cyl');$('tYr').onclick=()=>go('hoseY','rec')}
 /* ---------- coach: the next step and why (Guided mode, and the Hint button) ---------- */
@@ -2008,6 +2010,8 @@ function frostFreeSS(){const c0=G.C.ice,s0=G.ss,k0=G.ssKey;G.C.ice=0;G.ss=null;G
 const STEPS=[[7,'6 to 8 oz','It is well off'],[3,'2 to 4 oz','It is off'],[1.5,'1 to 2 oz','It is close'],[11,'10 to 12 oz','It is far off'],[.75,'about 1/2 to 1 oz','It is very close']];// v8.24: [4] for the Goodman R-32 piston table's ±1°F, where superheat moves 1.3 to 2.5°F per ounce
 function coachStep(){if(!G||G.done)return null;if(G.jt==='tour')return tourStep();const U=G.U,rm=rightMethod(),W=G.ws,m=meas(),gg=gauges();
  const S=(a,x,why,el,q)=>{if(a==='cylv'){a='knob';x='C'}
+  // v9.1: with X-Ray on, a tap on a line opens its card, so the clamp steps need it off
+  if(XRAY&&a==='inst'&&(x==='cs'||x==='cl'))return{a:'',x:'',why:`Turn X-Ray off first. ${why}`,el:'xrt',q};
   // v8.21: the cylinder and the recovery machine come out of the truck when the student asks
   if(a==='hoseY'&&(x==='cyl'||x==='rec')){const k=x==='cyl'?'C':'R',nm=k==='C'?'refrigerant cylinder (on its scale)':'recovery machine';if(!out(k))return G.placing===k?{a:'grass',x:k,why:`Tap the grass beside the outdoor unit where you want the ${nm}.`,el:null,q}:{a:'get',x:k,why:`${why} First get the ${nm} out: tap ${k==='C'?'Cylinder':'Recovery'}.`,el:'tg'+k,q}}
   // v9: three hoses to pick from; any of them does the job
@@ -2118,7 +2122,7 @@ function coachStep(){if(!G||G.done)return null;if(G.jt==='tour')return tourStep(
    G.frostShort=iceOn&&need>0&&!(r1(v)>G.tgt+U.tolSH);
    if(iceOn){q=`Frost is on the coil, so superheat (${r1(v)}°F) is not telling you the whole story${m.SC!=null?`: subcooling is ${r1(m.SC)}°F`:''}. Which way does the charge really need to go?`;
     // v8.7 (cycle 7 #2): name the frost on every charge step, so the coach never moves charge on a value the student can't see without saying why
-    G.frostNote=need>0?`Frost is on the coil, and frost pulls superheat down, so the unit is shorter than ${r1(v)}°F of superheat shows: it still needs charge.${m.SC!=null&&m.SC<5?` Low subcooling (${r1(m.SC)}°F) agrees.`:''} Add in small steps; the frost clears as the charge comes up, and the coil must be clear (thaw it if frost is still there) before the final reading.`
+    G.frostNote=need>0?`Frost is on the coil, and frost pulls superheat down, so the unit is shorter of charge than the superheat reading suggests: it still needs charge.${m.SC!=null&&m.SC<5?` Low subcooling (${r1(m.SC)}°F) agrees.`:''} Add in small steps; the frost clears as the charge comes up, and the coil must be clear (thaw it if frost is still there) before the final reading.`
      :need<0?`Frost is on the coil, but superheat is low even allowing for it: there is too much charge.`:''}}
   else{const v=m.SC;if(v==null)return S('','','Subcooling needs the high stubby gauge on and a liquid line temperature.',null);G.edgeNote=!inRange(r1(v))&&G.adj>0&&inRange(v,.5)?`${r1(v)}°F is just outside ${U.scLo} to ${U.scHi}°F. The report allows 0.5°F past the edge on a final reading, but aim inside the range, closer to the target. `:'';need=inRange(r1(v))?0:v<G.tgt?1:-1;G.csz=v<=0.5&&G.adj===0?3:Math.abs(v-G.tgt)>4?0:Math.abs(v-G.tgt)>2?1:2;q=`Subcooling reads ${r1(v)}°F and the target is ${U.scTxt}. Does the charge need to go up, down, or stay?`}}
  const sh=G.meter==='piston'&&rm!=='wt';
@@ -2471,7 +2475,7 @@ function instHtml(){return`<ul>
 <li><b>Levels and stars (v9, from Evacuation Bench).</b> 13 levels open in order, replacing the path and the three Guided set jobs. Level 3 deals a unit already in range; Levels 4 to 8 and 11 deal one at least 1°F outside it. Level 12 on your own runs in Readings mode. Checkoff opens after every item right on Level 12 on your own, twice in a row. Stars: 1 = every Critical item right, 2 = every item right, 3 = a clean pass with no coach. Trying the same job again doesn't change stars or post. Old passes carried over as stars, and levels already reached stay open. With this door unlocked, every level is open.</li>
 <li><b>Your weak spots.</b> Items missed on two or more of a student's last 10 jobs show on the Levels screen with a level to practice each. The review job deals the passed level worked least lately and doesn't name it.</li>
 <li><b>Class board (class link only).</b> One board for each of Levels 3 to 12, best score each, plus Overall out of 1000. With coach tops out at 90. Checkoffs go to the Checkoffs tab in your Sheet and never show on the board. Instructor tools on the board: Class weak spots (which items the class misses, by how many students), who is playing, hide a score, and start a section over (rows move to an archive tab, nothing is erased). The game asks a student who hasn't joined at the start of each new level.</li>
-<li><b>X-Ray on the bench (v9).</b> Shows the job's own refrigerant live. During a job it leaves out anything that gives the answer: ounces off, capacity against the right charge, and where it is heading. In Readings it leaves superheat and subcooling to the student. Off in Checkoff until the job is scored. It is not counted as a hint.</li>
+<li><b>X-Ray on the bench (v9).</b> Shows the job's own refrigerant live. During a job it leaves out anything that gives the answer: ounces off, capacity against the right charge, and where it is heading. On your own it shows superheat or subcooling only once the student's own gauge and clamp for it are on, and never in Readings. X-Ray and the Cycle X-Ray lab are off in Checkoff until the job is scored. It is not counted as a hint.</li>
 <li><b>Line temperature along the run (v9).</b> A clamp reads the pipe where it is tapped. The suction line gains heat through its insulation along the line set (basement air taken as 5°F under return air, outdoor air outside), and the bare liquid line moves toward the air around it. At the service valves the numbers are the model's, unchanged. Clamping far from the valve isn't scored; the message tells the student how far off they are.</li>
 <li><b>Hose color (v9).</b> The student picks a red, blue or yellow hose. Color is not scored.</li>
 <li><b>Model.</b> A steady-state vapor-compression model solves for evaporating temperature, condensing temperature and the share of the condenser holding liquid, so that compressor flow equals metering device flow, the condenser balances, and the refrigerant in the system equals the charge. Compressor: volumetric efficiency falling with pressure ratio. Evaporator: four circuits with an uneven load, wet-coil enthalpy method, and a superheat zone. Condenser: two-phase zone plus a subcooling zone. Charge is tracked in the condenser, liquid line, evaporator (Zivi void fraction), suction line, discharge line and compressor shell. Refrigerant properties (v7): saturation tables at 1°F steps for R-410A, R-454B, R-32 and R-404A, generated with CoolProp 8.1.0, with the bubble (liquid) and dew (vapor) lines kept separate. The gauges, the red rings, the PT chart, the instruments and the cycle model all read these tables: the low side and superheat use dew, the high side and subcooling use bubble. R-410A matches the Arkema chart within 0.1 psi; R-454B matches the Chemours (REFPROP 10) table within 0.1 psi from -20 to 80°F. Psychrometrics from ASHRAE Fundamentals.</li>
