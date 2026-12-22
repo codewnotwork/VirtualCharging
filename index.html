@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Charging Bench Game v9.46</title>
+<title>Charging Bench Game v9.47</title>
 <meta name="claude:search" content="A refrigerant charging simulator for HVAC students. Put stubby gauges on an R-410A, R-454B or R-32 split air conditioner, tap the pipes and air for temperatures, read superheat or subcooling, and add or recover refrigerant to the manufacturer target. 13 levels with stars, a guided coach and a scored report. X-Ray shows liquid, mix and vapor moving inside the pipes and coils of an illustrated outdoor unit and furnace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <style>
@@ -326,11 +326,22 @@ body.fs .zbar .fsb{background:#1C2023;color:#fff;border-color:#1C2023}
 .xrstrip{display:grid;gap:6px;margin-top:8px}.xrsw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.xrsw button{display:grid;gap:1px;min-height:58px;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:6px 8px;text-align:center}.xrsw button b{font-size:18px}.xrsw button span{font-size:12.5px;font-weight:500}.xrsw button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .xrpic{position:relative;overflow:hidden;border-radius:8px}#xrsys{width:100%;display:block;background:#0d1620}.xrsq{position:absolute;left:8px;top:8px;z-index:3}#xrskey{top:52px;bottom:auto}
 @media(max-width:820px){.xrview{order:-1}.xrsw button span{display:none}.xrsw button{min-height:44px}.xrsw button b{font-size:15px}}
+/* v9.47: first five minutes. The coach box keeps the last answer until the next tap; on a phone the tools fit three across, and a tap clears the floating message */
+#coach i{display:block;font-style:normal;color:var(--ok);margin-bottom:.3em}#coach i[hidden]{display:none}#coach i.bad{color:var(--bad)}
+@media(max-height:560px) and (orientation:landscape){
+ #tray .say.fresh{pointer-events:auto}body:has(#coach:not([hidden])) #tray .say.hi{top:44px;bottom:auto;left:auto;right:200px}
+ .tray{grid-template-columns:repeat(6,minmax(0,1fr))}.tray>*{grid-column:span 3}.tray .tiles,.tray #flip,.tray .fin,.tray .drw{grid-column:1/7}.tray #settle,.tray #spd,.tray #ff{grid-column:span 2;min-width:0;padding:2px 1px;font-size:12px!important}
+ .tray .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tray .tile{font-size:10px!important;min-height:46px!important;padding:2px 0 1px;letter-spacing:-.02em}.tile svg{width:40px;height:24px}
+ .tray .chip.on{min-width:0;font-size:10.5px!important;white-space:nowrap;overflow:hidden;padding:2px 1px}.tray .tile span{white-space:normal;overflow:visible;text-align:center;line-height:1}
+ .coachbox{max-width:40%}.tray .fin{box-shadow:0 -4px 0 var(--card),0 -12px 10px -2px var(--card)}
+}
+@media(max-width:780px) and (max-height:560px) and (orientation:landscape){.coachbox{display:block}.coachbox b{display:inline-block;margin-bottom:2px;font-size:1em}
+}
 </style>
 </head>
 <body>
 <header>
-<h1>Charging Bench<small id="vtag">v9.46</small></h1>
+<h1>Charging Bench<small id="vtag">v9.47</small></h1>
 <span id="sum"></span>
 <button id="tourb" class="g"><span class="wl">How to use</span><span class="sl">Help</span></button><button id="sgb" class="g"><span class="wl">Study guide</span><span class="sl">Guide</span></button>
 <button id="xrb" class="g" title="Cycle X-Ray: watch where the charge goes"><span class="wl">Cycle X-Ray</span><span class="sl">X-Ray</span></button><button id="jodh" class="g" title="Job of the day"><span class="wl">Job of the day</span><span class="sl">Today</span></button><button id="lvb">Levels</button><button id="setb" class="g"><span class="wl">Job setup</span><span class="sl">Setup</span></button><button id="lbb" class="g" title="Class leaderboard"><span class="wl">Class board</span><span class="sl">Board</span></button>
@@ -423,7 +434,7 @@ body.fs .zbar .fsb{background:#1C2023;color:#fff;border-color:#1C2023}
 <li><b>Repairs.</b> On Diagnose jobs, the Job tab has Change the filter, Wash the outdoor coil, Temperature both sides of the drier and Pump down and replace the filter drier. Fix what the split, approach and drier temperatures point to, let it run, then check the charge.</li>
 <li><b>Frost and ice.</b> When the indoor coil runs below 32°F, the header shows "Frost on the indoor coil" (or "Indoor coil iced" when it is heavy), the coil gets a label and the superheat tile says "frost on coil". Frost makes charge readings wrong. Shut down and thaw it with the button in the Job tab (blower only, compressor off), then find the cause: low airflow or low charge. Changing the filter on a frosted coil thaws it at the same time. The final reading must be taken with the coil clear.</li>
 <li><b>X-Ray on the bench.</b> The X-Ray button shows the refrigerant inside this job's own system while it runs: solid is liquid, bubbles are a mix, hollow is vapor. Red and orange are the high side, blue is the low side. Tap a pipe or a coil for a card with its name and live numbers, or ? for the key. While X-Ray is on, a tap on a line opens its card instead of placing a clamp. On your own, a card shows superheat or subcooling only once your own gauge and clamp for it are on. X-Ray and the Cycle X-Ray lab are not available in Checkoff until the job is scored.</li>
-<li><b>Job of the day</b> (in the header and on the Levels screen): the same unit and weather for everyone today, and it always needs work. The mode changes each day. Play on more days in a row to build a streak. Weekends don't break it.</li>
+<li><b>Job of the day</b> (in the header and on the Levels screen): the same unit and weather for everyone today, and it always needs work. It opens once you've passed Level 3. The mode changes each day. Play on more days in a row to build a streak. Weekends don't break it.</li>
 <li><b>Job codes.</b> Type a code in Job setup to replay a job. If the game has since replaced the unit that code drew (for example, one that would trip the high-pressure switch), the job tag says so.</li>
 <li><b>Cycle X-Ray</b> (header button): a separate mode with nothing scored. Set the charge first (Undercharged, Proper or Overcharged), then change indoor airflow, outdoor airflow, outdoor temperature and indoor load one at a time and watch where the refrigerant goes and what the gauges read. After each job, the score report also shows a Cycle X-Ray of your job: the charge when you arrived, at pack-up and at the right charge.</li>
 <li><b>Class board</b> (from the class link only): Levels 3 to 12 each have a board. Job of the day, review jobs and your own jobs don't post. Checkoff goes to your instructor only.</li>
@@ -455,7 +466,7 @@ body.fs .zbar .fsb{background:#1C2023;color:#fff;border-color:#1C2023}
    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".45" stop-color="#b9c0c4"/><stop offset=".55" stop-color="#d9dee1"/><stop offset="1" stop-color="#8f979c"/></linearGradient>
    <radialGradient id="face" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".8" stop-color="#f3f3ee"/><stop offset="1" stop-color="#dcdcd4"/></radialGradient>
    <linearGradient id="heat" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd9a3" stop-opacity=".22"/><stop offset="1" stop-color="#ffe9c9" stop-opacity="0"/></linearGradient>
-  <!-- v9: furnace and X-Ray --><pattern id="xmfin" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#c9cdcf"/><rect width="1" height="3" fill="#9aa1a5"/></pattern><linearGradient id="xmhx" x1="0" x2="1"><stop offset="0" stop-color="#7d746a"/><stop offset=".5" stop-color="#a89c8e"/><stop offset="1" stop-color="#7d746a"/></linearGradient><radialGradient id="xmmot" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#6b747a"/><stop offset="1" stop-color="#2a2f33"/></radialGradient><filter id="xrfilt" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="-.17 -.33 -.06 0 .62  -.2 -.4 -.08 0 .78  -.24 -.46 -.09 0 .92  0 0 0 1 0"/></filter></defs><g id="art"></g><g id="anim" pointer-events="none"></g><g id="xrl" pointer-events="none"></g><g id="xrlt" pointer-events="none"></g><g id="fx"></g></svg><div class="bxbar" aria-label="X-Ray"><button type="button" class="bxb" id="xrt" aria-pressed="false">X-Ray</button><button type="button" class="bxb" id="xrlb" aria-pressed="true" hidden>Labels: on</button><button type="button" class="bxb bxq" id="xrq" aria-label="What the X-Ray colors and lines mean" aria-expanded="false" hidden>?</button></div><div class="xrkey" id="xrkey" hidden></div><div class="xpc" id="xpc" role="status" hidden></div><div id="alarm" class="alarm" role="alert" hidden></div><div id="coach" class="nxc coachbox" aria-live="polite" hidden><b>NEXT</b><span></span></div><div class="zbar" aria-label="Zoom the bench"><button type="button" class="g fsb" id="fsb" aria-pressed="false" title="Fill the screen with the bench">⛶ Full screen</button><button class="g" id="zout" aria-label="Zoom out">−</button><span id="zmlab"></span><button class="g" id="zin" aria-label="Zoom in">+</button><button class="g" id="zfit" hidden>Fit</button></div></div>
+  <!-- v9: furnace and X-Ray --><pattern id="xmfin" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#c9cdcf"/><rect width="1" height="3" fill="#9aa1a5"/></pattern><linearGradient id="xmhx" x1="0" x2="1"><stop offset="0" stop-color="#7d746a"/><stop offset=".5" stop-color="#a89c8e"/><stop offset="1" stop-color="#7d746a"/></linearGradient><radialGradient id="xmmot" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#6b747a"/><stop offset="1" stop-color="#2a2f33"/></radialGradient><filter id="xrfilt" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="-.17 -.33 -.06 0 .62  -.2 -.4 -.08 0 .78  -.24 -.46 -.09 0 .92  0 0 0 1 0"/></filter></defs><g id="art"></g><g id="anim" pointer-events="none"></g><g id="xrl" pointer-events="none"></g><g id="xrlt" pointer-events="none"></g><g id="fx"></g></svg><div class="bxbar" aria-label="X-Ray"><button type="button" class="bxb" id="xrt" aria-pressed="false">X-Ray</button><button type="button" class="bxb" id="xrlb" aria-pressed="true" hidden>Labels: on</button><button type="button" class="bxb bxq" id="xrq" aria-label="What the X-Ray colors and lines mean" aria-expanded="false" hidden>?</button></div><div class="xrkey" id="xrkey" hidden></div><div class="xpc" id="xpc" role="status" hidden></div><div id="alarm" class="alarm" role="alert" hidden></div><div id="coach" class="nxc coachbox" aria-live="polite" hidden><b>NEXT</b><div><i hidden></i><span></span></div></div><div class="zbar" aria-label="Zoom the bench"><button type="button" class="g fsb" id="fsb" aria-pressed="false" title="Fill the screen with the bench">⛶ Full screen</button><button class="g" id="zout" aria-label="Zoom out">−</button><span id="zmlab"></span><button class="g" id="zin" aria-label="Zoom in">+</button><button class="g" id="zfit" hidden>Fit</button></div></div>
   <div class="tray" id="tray"></div>
  </div>
  <aside class="panel" id="panel">
@@ -761,7 +772,7 @@ const G32={wb:[55,57,59,61,63,65,67,69,71],od:[60,65,70,75,80,85,90,95,100,105,1
    pressures and temperatures for any charge and weather. The game adds
    time (two time constants), hoses, manifold, cylinder, scale, recovery
    machine and instruments, and scores the outcome. */
-const VER='9.46',CODEV='C3';
+const VER='9.47',CODEV='C3';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let RNG=Math.random;const mulb=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -1177,7 +1188,7 @@ const waitMin=()=>Math.max(G.U.stab[G.meter],G.U.run[G.meter]);
 // in Guided and Practice the first 45 unit seconds of a settle run at 2.5x so the suction bump and superheat dip can be seen.
 function effSpeed(){const v=effSpeed0();return tapPend()&&!speed&&v<4&&!(G.crack||flowing)?4:v}// v8.18: a probe reading plays at 4x
 const F1chg=()=>!!(G.fl&&G.fl.chg);
-function effSpeed0(){if(!G||G.done)return 1;const busy=G.crack||flowing||kOpen('L')||kOpen('H')||G.cyl.open&&!yOnCyl();
+function effSpeed0(){if(!G||G.done)return 1;if(G.hookEnd)return 4;const busy=G.crack||flowing||kOpen('L')||kOpen('H')||G.cyl.open&&!yOnCyl();
  if(busy&&!speed&&svShut()&&!G.crack&&F1chg())return 4;// v9.45: a line set charge goes in by weight with the unit off, nothing to watch but the scale
  if(speed)return busy?(G.mode==='practice'?Math.min(4,SPEEDS[speed]):1):SPEEDS[speed];if(busy)return 1;
  if(!G.run)return G.hps||G.lps?20:4;if(waitLeft()<=0)return 1;const e=Math.min(G.t-G.lastChg,G.runT);
@@ -1227,7 +1238,7 @@ function step(dt){if(!G||G.done)return;G.t+=dt;if(G.run)G.runT+=dt;const v0=G.ve
  if((F.chg||F.rec)&&!G.flowTip&&G.t-(G.flowStart??G.t)>=25&&effSpeed()<=1){G.flowTip=true;const rt=Math.round(Math.abs(G.M-(G.flowM0??G.M))*16/Math.max(.1,(G.t-G.flowStart)/60));// v8.13 (cycle 9 #3): the rate this valve is really moving
   say(G.mode==='practice'?`Tip: Auto runs at real speed while refrigerant moves (about ${rt} oz a minute right now), so you can meter it by the scale. In Practice you can pick 4x on the speed button while it flows; watch the scale, because an overshoot is still yours.`:`Tip: refrigerant moves at real speed, about ${rt} oz a minute right now, so you can meter it by the scale. The speed button can't run faster while it flows in this mode. The clock speeds up again once the valve is closed.`,'t')}
  if(F.chg||F.rec){if(G.flowStart==null){G.flowStart=G.t;G.flowM0=G.M}}else G.flowStart=null;
- if(G.run&&!speed&&waitLeft()<=0&&G.cueAt!==G.lastChg&&G.t-G.lastChg>60){G.cueAt=G.lastChg;say(G.mode==='checkoff'?'The clock is back to real time.':`${waitMin()} minutes since the last change or start: the clock is back to real time. Take your readings.`,'g')}
+ if(G.run&&!G.jt&&!speed&&waitLeft()<=0&&G.cueAt!==G.lastChg&&G.t-G.lastChg>60){G.cueAt=G.lastChg;say(G.mode==='checkoff'?'The clock is back to real time.':`${waitMin()} minutes since the last change or start: the clock is back to real time. Take your readings.`,'g')}
  if(G.run&&V('Ph')>=HPS_OPEN){G.run=false;G.hps={t:G.t,call:true};G.hpsN=(G.hpsN||0)+1;G.lastChg=G.t;G.alarmT=performance.now();
   logIt(`High-pressure switch opened at ${HPS_OPEN} psig: the compressor and outdoor fan stopped. The thermostat is still calling, so the unit restarts after the switch closes (${HPS_CLOSE} psig) and 5 minutes pass. Head that high means too much charge, a dirty outdoor coil or an outdoor fan that is not moving air.`,'w',true)}
  else if(G.hps&&!G.run&&V('Ph')<=HPS_CLOSE&&G.t-G.hps.t>=HPS_DELAY){const call=G.hps.call;G.hps=null;if(call){G.run=true;G.runT=0;G.lastChg=G.t;logIt('High-pressure switch closed and the delay ran out: the compressor and outdoor fan restart.','w')}else logIt('High-pressure switch closed. The thermostat is off, so the unit stays off.')}
@@ -1316,7 +1327,7 @@ function meas(g){g=g||gauges();const tp=G.tap||{},o={Ts:G.inst.cs&&tp.cs?tp.cs.v
  const W=MODEL.Wdbwb(G.idb,G.wb);o.db=G.idb;o.wb=G.wb;return o}
 function logIt(t,c='',fl){G.log.unshift({t,c,at:G.t||0});if(fl)flash(t,c);say(t,c)}
 let PTAP=null;// where on the bench the current tap landed (input.js), null from the keyboard or the coach
-let SAYT=0;function say(t,c){const s=$('say');if(!s)return;s.textContent=t;s.className='say fresh '+(c||'');SAYT=performance.now()}
+let SAYT=0;function say(t,c){const s=$('say');if(!s||TOURACT||G&&G.jt==='tour'&&!G.done)return;s.textContent=t;s.className='say fresh '+(c||'');SAYT=performance.now()}
 function flash(t,c){const b=$('bw');if(!b)return;b.classList.remove('wfl');void b.offsetWidth;if(c==='w')b.classList.add('wfl')}
 
 /* ---------- actions ---------- */
@@ -1328,7 +1339,7 @@ function tapDone(){if(!G.tapP)return;for(const x of Object.keys(G.tapP)){if(G.t-
  const msg=({cs:()=>`Suction line temperature: ${r1(r.v).toFixed(1)}°F.`,cl:()=>`Liquid line temperature: ${r1(r.v).toFixed(1)}°F.`,od:()=>`Outdoor air (OAT): ${r.v.toFixed(1)}°F.`,ps:()=>`Return air (RAT): ${r.db.toFixed(1)}°F dry bulb, ${r.wb.toFixed(1)}°F wet bulb.`,sp:()=>`Supply air (SAT): ${r1(r.v).toFixed(1)}°F.`})[x]()+' It stays on and reads live from now on.',w=G.log[0];
  if(w&&w.c==='w'&&G.t-w.at<30)G.log.unshift({t:msg,c:'',at:G.t});else logIt(msg)}}// v8.22 (cycle 10): a probe that finishes settling never covers a fresh warning on the status line
 function noteLast(){const g=gauges(),m=meas(g),Ls=G.last;if(!Ls||!(G.kv.L==='closed'&&G.kv.H==='closed'&&!flowing))return;if(m.SH!=null)Ls.SH=m.SH;if(m.SC!=null)Ls.SC=m.SC}
-function act(a,x,ok){if(!G||G.done)return;audio();if(G.jt==='tour'){if(a!=='zoom')tourHit(a+'|'+(x||''));return}if(a==='xp'){xrTap(x,PTAP);return}if(a!=='tag'&&a!=='zoom')G.started=true;if(a==='hoseB'||a==='hoseR')noteLast();
+function act(a,x,ok){if(!G||G.done||G.hookEnd)return;audio();if(G.jt==='tour'&&!(a==='xp'&&tourFree())){if(a!=='zoom')tourHit(a+'|'+(x||''));return}if(a==='xp'){xrTap(x,PTAP);return}if(a!=='tag'&&a!=='zoom')G.started=true;if(a==='hoseB'||a==='hoseR')noteLast();
  switch(a){
  case'tag':tagShow();break;
  case'zoom':$('gzd').hidden=false;zoomDraw();return;
@@ -1388,7 +1399,7 @@ function act(a,x,ok){if(!G||G.done)return;audio();if(G.jt==='tour'){if(a!=='zoom
 function setKnob(s,v){G.started=true;
  // v8.18: 'C' is the cylinder valve (closed, cracked or open); the hose ball valve is only open or closed
  if(s==='C'){const was=G.cyl.open;G.cyl.open=v!=='closed';G.cyl.crk=v==='cracked';if(!was&&G.cyl.open){G.stepFrom=scaleShow();G.stepRec=G.rec.oz;G.stepHoz=G.hoz}logIt(`Cylinder valve ${v}.`);click();render();return}
- if(v==='cracked')v='open';if(G.hose.P!==s){logIt('The charging hose is not on that tee.','w');render();return}if(v!=='closed'&&G.kv[s]==='closed'){G.stepFrom=scaleShow();G.stepRec=G.rec.oz;G.stepHoz=G.hoz}G.kv[s]=v;logIt(`Hose ball valve ${v} (${s==='L'?'suction':'liquid'} port).`);click();if(G.jt==='hook'&&G.kv[s]==='open'){hookDone();return}render()}
+ if(v==='cracked')v='open';if(G.hose.P!==s){logIt('The charging hose is not on that tee.','w');render();return}if(v!=='closed'&&G.kv[s]==='closed'){G.stepFrom=scaleShow();G.stepRec=G.rec.oz;G.stepHoz=G.hoz}G.kv[s]=v;logIt(`Hose ball valve ${v} (${s==='L'?'suction':'liquid'} port).`);click();if(G.jt==='hook'&&G.kv[s]==='open'){hookEnd();return}render()}
 function openMenu(s){const M=$('pmenu'),cy=s==='C',opts=cy?[['closed','Closed'],['cracked','Cracked (meters liquid)'],['open','Open']]:[['closed','Closed'],['open','Open']],cur=cy?cylState():G.kv[s];
  M.innerHTML=`<div class="small" style="padding:4px 8px;font-weight:700">${cy?'Cylinder valve':`${hoseName(1)} ball valve (${s==='L'?'suction':'liquid'} port)`}</div>`+opts.map(([k,t])=>`<button class="${cur===k?'':'g'}" data-kv="${k}">${t}</button>`).join('');
  M.hidden=false;MENUT=performance.now();const b=document.querySelector(`[data-a=knob][data-x=${s}]`),r=b?b.getBoundingClientRect():{left:innerWidth/2,right:innerWidth/2,top:innerHeight/2,bottom:innerHeight/2};
@@ -1540,7 +1551,9 @@ function lineClamp(k){const on=G.tap&&G.tap[k],pend=G.tapP&&G.tapP[k]!=null;if(!
  const tx='Line Temperature',w=78,near=!big&&!up&&c[0]<440&&c[1]>400,lx=near?c[0]+12:up?c[0]-h/2-14-w:clamp(c[0]-w/2,378,900),ly=near?c[1]+9:up?c[1]+(big?14:-26):big?c[1]+h/2+3:c[1]-h/2-24;// near = the low gauge sits above this spot
  return`<g pointer-events="none"><path d="${lead}" fill="none" stroke="#1d1f20" stroke-width="2"/>${body}<rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${w}" height="13" rx="3" fill="#fffbe6" stroke="#6b5000" stroke-width=".8"/>${T(+(lx+w/2).toFixed(1),+(ly+9.8).toFixed(1),tx,9,700,'middle','#1C2023')}${pend?`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${h/2+6}" fill="none" stroke="#f2c230" stroke-width="2" class="pulse"/>`:''}</g>`}
 /* v9 (Bryan): the return and supply probe spots carry a delta-T mark, a triangle with a T in it */
-const dTmark=(x,y,lab)=>`<path d="M${x} ${y-17} L${x+17} ${y+12} L${x-17} ${y+12} Z" fill="#fffbe6" stroke="#1C2023" stroke-width="2" stroke-linejoin="round" class="hl"/>${T(x,y+8,'T',14,800)}<rect x="${x-14}" y="${y+14}" width="28" height="12" rx="3" fill="#1C2023"/>${T(x,y+23.5,lab,9.5,800,'middle','#fff')}`;
+/* on a phone the bench is drawn at about half size, so its labels are drawn bigger */
+const PHQ=matchMedia('(max-height:560px) and (orientation:landscape)'),PHN=()=>PHQ.matches,grow=(x,y,s)=>PHN()?`<g transform="translate(${x} ${y}) scale(1.4) translate(${-x} ${-y})">${s}</g>`:s;
+const dTmark=(x,y,lab)=>grow(x,y,`<path d="M${x} ${y-17} L${x+17} ${y+12} L${x-17} ${y+12} Z" fill="#fffbe6" stroke="#1C2023" stroke-width="2" stroke-linejoin="round" class="hl"/>${T(x,y+8,'T',14,800)}<rect x="${x-14}" y="${y+14}" width="28" height="12" rx="3" fill="#1C2023"/>${T(x,y+23.5,lab,9.5,800,'middle','#fff')}`);
 /* a handheld meter: yellow bumper, dark body, green LCD */
 function meterBox(x,y,w,h,title,lines,fs){fs=fs||11;return`<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="10" fill="#e0b000" stroke="#6b5000"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#2a2f33"/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-20}" rx="3" fill="#b9d3a0" stroke="#7d9a68"/>`+
  lines.map((l,i)=>T(x+9,y+5+fs+2+i*(fs+5),l,fs,700,'start','#1a2a12')).join('')+T(x+w/2,y+h-5,title,7,700,'middle','#cfd6da')}
@@ -1571,7 +1584,7 @@ function schrader(k){const lo=k==='B',[x,y]=lo?PT.sucPort:PT.liqPort,on=G.hose[k
  const cap=(cx,cy,w,h)=>`<rect x="${cx-w/2}" y="${cy}" width="${w}" height="${h}" rx="2.4" fill="#17191b" stroke="#000" stroke-width=".8"/>${[-.3,-.1,.1,.3].map(k=>`<line x1="${cx+w*k}" y1="${cy+2}" x2="${cx+w*k}" y2="${cy+h-1.5}" stroke="#4b5156" stroke-width=".8"/>`).join('')}`,strap=`<path d="M${x-5} ${y+11} q -9 1 -9 8" fill="none" stroke="#111" stroke-width="1.2"/>`;
  if(!on&&G.caps[k])s+=`<path d="M${x-5} ${y+11} q -7 -4 -2 -8" fill="none" stroke="#111" stroke-width="1.2"/>`+cap(x,y-4,14,11);
  else if(!on)s+=`<ellipse cx="${x}" cy="${y}" rx="5" ry="1.9" fill="#3a2f14" stroke="#6b5a2e" stroke-width=".8"/><rect x="${x-1.1}" y="${y-3.4}" width="2.2" height="4.4" rx=".8" fill="#e9d9a6" stroke="#4b3d18" stroke-width=".6"/>`+strap+cap(x-14,y+18,11,10);
- return on?s:hit(lo?'hoseB':'hoseR','',`<rect x="${x-26}" y="${lo?y-6:y-20}" width="${lo?36:34}" height="${lo?34:36}" fill="transparent"/>`+s+`<circle class="cue" cx="${x}" cy="${y+3}" r="14" fill="none" stroke="#f2c230" stroke-width="3"/>`,lo?'Suction service port, a Schrader port: put the low stubby gauge on it':'Liquid service port, a Schrader port: put the high stubby gauge on it')}
+ return on?s:hit(lo?'hoseB':'hoseR','',`<rect x="${PHN()?236:256}" y="${lo?442:386}" width="${x+12-(PHN()?236:256)}" height="${lo?46:55}" fill="transparent"/>`+s+`<circle class="cue" cx="${x}" cy="${y+3}" r="14" fill="none" stroke="#f2c230" stroke-width="3"/>`,lo?'Suction service port, a Schrader port: put the low stubby gauge on it':'Liquid service port, a Schrader port: put the high stubby gauge on it')}
 function draw(){const g=[],M=meas(),gg=gauges(),F=G.fl||{},run=G.run||!!(G.hps&&G.hps.call)||!!(G.lps&&G.lps.call);
  g.push(benchShell({dirtCoil:dirtShow('coil')}));
  // data plate: a riveted plate with the refrigerant and factory charge big enough to read
@@ -1580,7 +1593,7 @@ function draw(){const g=[],M=meas(),gg=gauges(),F=G.fl||{},run=G.run||!!(G.hps&&
  g.push(`<rect x="338" y="398" width="14" height="100" fill="#5f686d"/>`);
  g.push(`<rect x="344" y="458" width="30" height="24" rx="3" fill="#c9a85a" stroke="#6b5a2e"/><rect x="344" y="422" width="24" height="20" rx="3" fill="#c9a85a" stroke="#6b5a2e"/>`);
  g.push(schrader('B'),schrader('R'));
- g.push(T(312,476,'SUCTION',9.5,700,'end','#fff'),T(312,438,'LIQUID',9.5,700,'end','#fff'));
+ g.push(T(312,476,'SUCTION',PHN()?14:9.5,700,'end','#fff'),T(312,438,'LIQUID',PHN()?14:9.5,700,'end','#fff'));
  // v9.45: the caps hang where they can be tapped to go back on; on an unstarted new install the valve stems take the hex key
  for(const [k,p] of[['B',PT.sucPort],['R',PT.liqPort]])if(!G.hose[k]&&!G.caps[k])g.push(hit('caps',k,`<rect x="${p[0]-26}" y="${p[1]+13}" width="22" height="20" fill="transparent"/><rect x="${p[0]-21}" y="${p[1]+16}" width="14" height="14" rx="3" fill="none" stroke="transparent" class="hl"/>`,'Black port caps: put them back on'));
  if(svShut())g.push(hit('sv','',`<rect x="226" y="436" width="118" height="32" fill="transparent"/><rect x="232" y="443" width="106" height="18" rx="4" fill="#fff8dc" stroke="#b08a00" class="hl"/>${T(285,456,'VALVES CLOSED',10.5,800,'middle','#6b5000')}<path d="M338 432h8M338 470h8" stroke="#111" stroke-width="5"/>`,'Service valves, both closed: open them with the hex key'));
@@ -1594,7 +1607,7 @@ function draw(){const g=[],M=meas(),gg=gauges(),F=G.fl||{},run=G.run||!!(G.hps&&
  {const rd=k=>G.tap&&G.tap[k]?r1(G.tap[k].v).toFixed(1)+'°F':G.tapP&&G.tapP[k]!=null?' ...':'--.-';
   g.push(hit('zoom','T',`<rect x="378" y="106" width="124" height="108" fill="transparent"/>`+meterBox(384,128,112,72,'LINE TEMPERATURE',[`SUCT ${rd('cs')}`,`LIQ   ${rd('cl')}`],11.5)+`<circle cx="430" cy="203" r="3" fill="#111"/><circle cx="452" cy="203" r="3" fill="#111"/>`,'Line temperature meter: see it close up'))}
  // outdoor air: a probe in the air going into the coil
- {const t=G.tap&&G.tap.od,pd=G.tapP&&G.tapP.od!=null;g.push(hit('inst','od',`<rect x="0" y="300" width="84" height="104" fill="transparent"/>`+(t||pd?`<line x1="50" y1="352" x2="78" y2="352" stroke="#8a9196" stroke-width="3" stroke-linecap="round"/>`+meterBox(12,320,40,62,'OAT °F',[t?r1(t.v).toFixed(1):'...'],10):`<circle cx="34" cy="346" r="15" fill="#fffbe6" stroke="#1C2023" stroke-width="2" class="hl"/><path d="M34 336 v13" stroke="#b3261e" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="351" r="4" fill="#b3261e"/><rect x="18" y="363" width="32" height="12" rx="3" fill="#1C2023"/>${T(34,372.5,'OAT',9.5,800,'middle','#fff')}`),t?'Outdoor air probe: reads live':'Put a probe in the air going into the outdoor coil'))}
+ {const t=G.tap&&G.tap.od,pd=G.tapP&&G.tapP.od!=null;g.push(hit('inst','od',`<rect x="0" y="300" width="84" height="104" fill="transparent"/>`+(t||pd?`<line x1="50" y1="352" x2="78" y2="352" stroke="#8a9196" stroke-width="3" stroke-linecap="round"/>`+meterBox(12,320,40,62,'OAT °F',[t?r1(t.v).toFixed(1):'...'],10):grow(34,346,`<circle cx="34" cy="346" r="15" fill="#fffbe6" stroke="#1C2023" stroke-width="2" class="hl"/><path d="M34 336 v13" stroke="#b3261e" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="351" r="4" fill="#b3261e"/><rect x="18" y="363" width="32" height="12" rx="3" fill="#1C2023"/>${T(34,372.5,'OAT',9.5,800,'middle','#fff')}`)),t?'Outdoor air probe: reads live':'Put a probe in the air going into the outdoor coil'))}
  // ---- indoor: gas furnace, cased A-coil, ducts, drain, gas line
  g.push(XMF.art());
  if((G.ice||0)>0.03)g.push(XMF.ice(G.ice||0),`<g pointer-events="none"><rect x="809" y="70" width="88" height="15" rx="4" fill="#eef6fb" stroke="#2d5f7a"/>${T(853,81,(G.ice||0)>0.6?'ICED COIL':'FROST ON COIL',8.5,700,'middle','#2d5f7a')}</g>`);
@@ -1638,7 +1651,7 @@ function draw(){const g=[],M=meas(),gg=gauges(),F=G.fl||{},run=G.run||!!(G.hps&&
   if((G.hoz||0)>0.05)g.push(`<rect x="196" y="549" width="134" height="16" rx="4" fill="#fff8dc" stroke="#b08a00" stroke-width=".8" pointer-events="none"/>`,T(263,561,`liquid in hose ~${r1(G.hoz).toFixed(1)} oz`,9,700,'middle','#6b5000'));
   if(G.hose.Y==='park')g.push(`<circle cx="${PT.yPark[0]}" cy="${PT.yPark[1]}" r="5" fill="${hc}" stroke="#111" pointer-events="none"/>`)}
  // cylinder valve: a larger target above the hose
- if(out('C'))g.push(`<g transform="translate(${G.place.C[0]} ${G.place.C[1]}) scale(${CS}) translate(-480 -639)">`+hit('knob','C',G.cyl.inv?`<rect x="443" y="542" width="76" height="60" fill="transparent"/>`:`<rect x="442" y="455" width="34" height="45" fill="transparent"/>`,'Cylinder valve: pick closed, cracked or open')+'</g>');
+ if(out('C'))g.push(`<g transform="translate(${G.place.C[0]} ${G.place.C[1]}) scale(${CS}) translate(-480 -639)">`+hit('knob','C',G.cyl.inv?`<rect x="443" y="542" width="76" height="60" fill="transparent"/>`:`<rect x="436" y="442" width="88" height="52" fill="transparent"/>`,'Cylinder valve: pick closed, cracked or open')+'</g>');
  // ---- the suction and liquid lines take a clamp anywhere along them (drawn after the cylinder valve so a tap wins); in X-Ray they open a card instead
  g.push(lineClamp('cs'),lineClamp('cl'),XRAY?xrHits()+hit('tag','','<rect x="84" y="404" width="118" height="88" fill="transparent"/>','Data plate: read the job tag')+hit('inst','od','<rect x="0" y="300" width="58" height="104" fill="transparent"/>','Outdoor air probe'):lineHit('cs')+lineHit('cl'));
  // ---- stubby gauges on flare tees
@@ -1688,8 +1701,8 @@ function zoomDraw(){const gg=gauges(),M=meas(gg),tp=G.tap||{};const box=(x,y,w,t
 /* effects: purge jet, vents */
 function drawFx(){if(!G)return'';let s='';const F=G.fl||{};
  if(G.crack){const p=hoseEnd(),hs='Y';
-  if(pressHose(hs)){if(G.air[hs]>0)s+=`<g opacity=".35">${[0,1,2].map(i=>`<line x1="${p[0]}" y1="${p[1]+4}" x2="${p[0]-14+i*14}" y2="${p[1]+30}" stroke="#9fb6c1" stroke-width="1"/>`).join('')}</g>`;
-   else s+=`<path d="M${p[0]} ${p[1]+4} l-16 40 h32 z" fill="#eef4f7" opacity=".85" filter="url(#shim)"/>`}}
+  if(pressHose(hs)){if(G.air[hs]>0)s+=`<g opacity=".8">${[0,1,2].map(i=>`<path d="M${p[0]+12} ${p[1]-6} q50 ${-22+i*14} 116 ${-52+i*30}" fill="none" stroke="#5f8596" stroke-width="2.5" stroke-dasharray="10 7"/>`).join('')}</g>`;
+   else s+=`<g filter="url(#shim)"><path d="M${p[0]+10} ${p[1]-8} L${p[0]+150} ${p[1]-78} Q${p[0]+176} ${p[1]-30} ${p[0]+150} ${p[1]+16} Z" fill="#fff" stroke="#6fa3b8" stroke-width="2.5" opacity=".95"/><path d="M${p[0]+22} ${p[1]-10} l104 -40 M${p[0]+22} ${p[1]-7} l118 -14 M${p[0]+22} ${p[1]-4} l104 12" stroke="#8fc0d3" stroke-width="3" fill="none"/></g>`}}
  const plume=(x,y,k)=>`<g filter="url(#shim)" opacity=".92"><ellipse cx="${x}" cy="${y}" rx="${46*k}" ry="${30*k}" fill="#eef4f7"/><ellipse cx="${x+30*k}" cy="${y-22*k}" rx="${34*k}" ry="${24*k}" fill="#f6fafc"/><ellipse cx="${x-28*k}" cy="${y-16*k}" rx="${30*k}" ry="${20*k}" fill="#e6eff4"/></g>`;
  if(F.ventS){const p=PT.yPark;s+=plume(p[0],p[1]+10,1.3)}
  if(F.ventC){const p=G.cyl.inv?cylPt(480,600):cylPt(480,460);s+=plume(p[0]+24,p[1],1.2)}
@@ -1822,7 +1835,7 @@ function meters(){const g=gauges(),m=meas(g),pr=G.mode!=='checkoff',cs=calcShown
   else L.push([m.Ts!=null?`${r1(m.Ts).toFixed(1)}°F`:'--',((G.ice||0)>0.03?'Suction line (frost on coil)':'Suction line')+ag('cs')],[m.Tl!=null?`${r1(m.Tl).toFixed(1)}°F`:'--','Liquid line'+ag('cl')]);
   L.push(
 [tp.od?`${tp.od.v.toFixed(1)}°F`:'--','Outdoor air'],[tp.ps?`${tp.ps.db}/${tp.ps.wb}°F`:'--','Return DB/WB']);if(G.diag||tp.sp)L.push([tp.sp?`${r1(tp.sp.v).toFixed(1)}°F`:'--','Supply air'+ag('sp')]);}
- L.push(out('C')?[`${scaleShow().toFixed(2)} lb`,`Scale (${lbOzS(scaleShow())})`]:['--','Scale (cylinder in the truck)'],[clock(G.runT),'Unit run time'],[G.run?clock(G.t-G.lastChg):'--',`Since last change (wait ${waitMin()} min)`]);
+ L.push(out('C')?[`${scaleShow().toFixed(2)} lb`,`Scale (${lbOzS(scaleShow())})`]:['--','Scale (cylinder in the truck)'],[clock(G.runT),'Unit run time'],[G.run&&G.t-G.lastChg<5e4?clock(G.t-G.lastChg):'--',`Since last change (wait ${waitMin()} min)`]);
  if(out('R'))L.push([`${Math.round(rcPct())}% full`,'Recovery cylinder (limit 80%)']);
  $('meters').classList.toggle('many',L.length>9);$('meters').innerHTML=L.map(([v,l])=>`<div class="meter"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
  $('gl').innerHTML=pr?'<span style="color:#1f6fd1">━ Low</span> <span style="color:#d0342c">━ High</span>'+(cs?' <span style="color:#2e7d32">┅ Superheat</span> <span style="color:#7b3fa0">┅ Subcool</span>':''):'';
@@ -2002,8 +2015,8 @@ function render(){if(!G)return;artSet();animSet();xmDraw();$('fx').innerHTML=dra
  const sy=$('say')?$('say').textContent:'',sc=$('say')?$('say').className:'say';tray();if(sy){$('say').textContent=sy;$('say').className=sc}
  if(!document.activeElement||!$('job').contains(document.activeElement))jobPanel();chkPanel();meters();
  document.querySelector('[data-tab=chk]').hidden=G.mode==='checkoff'||G.jt==='tour';if(G.mode==='checkoff'||G.jt==='tour'){const j=document.querySelector('[data-tab=job]');if(j.getAttribute('aria-selected')!=='true')j.click()}
- coachShow();alarmShow()}
-function live(){if(!G)return;{const s=$('say');if(s&&s.classList.contains('fresh')&&performance.now()-SAYT>(s.classList.contains('w')?9000:6000))s.classList.remove('fresh')}if(!$('gzd').hidden)zoomDraw();artSet();animSet();xmDraw();$('fx').innerHTML=drawFx();meters();chkPanel();const s=$('spd');if(s)s.textContent=spdLabel();coachShow();alarmShow()}
+ $('jodh').hidden=!jodOpen();coachShow();alarmShow()}
+function live(){if(!G)return;{const s=$('say');if(s&&s.classList.contains('fresh')&&performance.now()-SAYT>Math.max(s.classList.contains('w')?9000:6000,s.textContent.length*62))s.classList.remove('fresh')}if(!$('gzd').hidden)zoomDraw();artSet();animSet();xmDraw();$('fx').innerHTML=drawFx();meters();chkPanel();const s=$('spd');if(s)s.textContent=spdLabel();coachShow();alarmShow()}
 /* ---------- alarm: refrigerant escaping or back-feeding right now ---------- */
 let BEEPT=0;
 function beep(f=880,d=.12){if(!AC||!sound)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.045*(SNDLV[SNDM]??1);g.gain.setTargetAtTime(0,AC.currentTime+d,.02);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.1)}catch(e){}}
@@ -2041,14 +2054,14 @@ function tray(){const tb=(id,lab,title)=>`<button class="g" id="${id}" title="${
  if(H.P!=='park')t+=`<button class="chip on" data-hoff="P" style="color:${hoseInk()}" title="Take this end off">✕ ${H.P==='L'?'suction tee':'liquid tee'}</button>`;if(H.Y!=='park')t+=`<button class="chip on" data-hoff="Y" style="color:${hoseInk()}" title="Take this end off">✕ ${H.Y==='cyl'?'cylinder':'recovery'}</button>`;
  t+='<span class="sep"></span>';
  if(G.mode==='practice'||G.mode==='readings')t+=tb('hintb','Hint','Show the next step (counted on the report)');
- t+=tb('settle','Wait to settle','Skip ahead to the manufacturer\'s wait time (job time still counts)')+tb('spd',spdLabel(),'Simulation speed')+tb('ff','+5 min','Skip ahead 5 minutes')+'<span class="grow"></span>'+(G.jt==='tour'?'<button id="fin" class="fin">Leave the tour</button>':`<button id="fin" class="fin">${G.jt==='hook'?'Stop and score it':'Finish job'}</button>`);
+ if(G.jt!=='hook')t+=tb('settle','Wait to settle','Skip ahead to the manufacturer\'s wait time (job time still counts)')+tb('spd',spdLabel(),'Simulation speed')+tb('ff','+5 min','Skip ahead 5 minutes');t+='<span class="grow"></span>'+(G.jt==='tour'?'<button id="fin" class="fin">'+(tourFree()?'See my stars':'Leave the tour')+'</button>':`<button id="fin" class="fin">${G.jt==='hook'?'Stop and score it':'Finish job'}</button>`);
  const T0=$('tray'),sc=T0.scrollTop;T0.innerHTML=t;T0.scrollTop=sc;
  $('tB').onclick=()=>act('hoseB');$('tR').onclick=()=>act('hoseR');$('tho').onclick=()=>{HOSEP=!HOSEP;render()};
  T0.querySelectorAll('[data-hoff]').forEach(b=>b.onclick=()=>b.dataset.hoff==='P'?act('hoseP',G.hose.P):act('hoseY',G.hose.Y));
  $('tcr').onclick=()=>{G.tool=G.tool==='crack'?null:'crack';HOSEP=false;if(G.tool)say('Press and hold the charging hose\'s port end (the ball valve end). Let go when you see a steady vapor jet.','t');render()};
- $('tfl').onclick=()=>act('flip');if($('tgG'))$('tgG').onclick=()=>act('gnd');if($('tar'))$('tar').onclick=()=>act('area');if($('tsv'))$('tsv').onclick=()=>act('sv');if($('tcap'))$('tcap').onclick=()=>act('caps');$('tgC').onclick=()=>act('get','C');$('tgR').onclick=()=>act('get','R');$('spd').onclick=()=>{speed=(speed+1)%SPEEDS.length;render()};
- $('settle').onclick=settleWait;$('ff').onclick=()=>{G.started=true;if(flowing){say('Refrigerant is moving. Close the valves before you skip ahead.','w');return}for(let i=0;i<300;i++)step(1);render()};
- $('fin').onclick=()=>G.jt==='tour'?lvShow():finishAsk();$('drw').onclick=()=>drawer();if($('hintb'))$('hintb').onclick=hint;
+ $('tfl').onclick=()=>act('flip');if($('tgG'))$('tgG').onclick=()=>act('gnd');if($('tar'))$('tar').onclick=()=>act('area');if($('tsv'))$('tsv').onclick=()=>act('sv');if($('tcap'))$('tcap').onclick=()=>act('caps');$('tgC').onclick=()=>act('get','C');$('tgR').onclick=()=>act('get','R');if($('spd'))$('spd').onclick=()=>{speed=(speed+1)%SPEEDS.length;render()};
+ if($('settle'))$('settle').onclick=settleWait;if($('ff'))$('ff').onclick=()=>{G.started=true;if(flowing){say('Refrigerant is moving. Close the valves before you skip ahead.','w');return}for(let i=0;i<300;i++)step(1);render()};
+ $('fin').onclick=()=>G.jt==='tour'?tourFree()?tourEnd():lvShow():finishAsk();$('drw').onclick=()=>drawer();if($('hintb'))$('hintb').onclick=hint;
  hosePick()}
 const hoseInk=()=>({R:'#b3261e',B:'#1a5fb4',Y:'light-dark(#7a6000,#f2c230)'})[G.hose.C||'Y'];
 /* the hose picker: which hose, then where each end goes. The three hoses are the same 1/4 in. hose; the color is only a label, so any of them works. */
@@ -2108,12 +2121,12 @@ const AREA454=[[4,61],[5,76],[6,91],[7,106],[8,122],[9,137],[10,152]];
 function areaRef(){if(REF==='R32')return{lo:185,hi:187,v:186};const t=totRef().v;let i=AREA454.findIndex(r=>r[0]>=t-.005);if(i<0)i=AREA454.length-1;const hi=AREA454[i],lo=AREA454[Math.max(0,i-1)];
  const mid=i?lo[1]+(hi[1]-lo[1])*clamp((t-lo[0])/(hi[0]-lo[0]),0,1):hi[1];return{lo:mid-2,hi:hi[1]+2,v:hi[1]}}
 const areaOK=()=>{const a=num(G.ws.amin),R=areaRef();return a!=null&&a>=R.lo&&a<=R.hi&&G.ws.aok==='yes'};
-function coachStep(){if(!G||G.done)return null;if(G.jt==='tour')return tourStep();const U=G.U,rm=rightMethod(),W=G.ws,m=meas(),gg=gauges();
+function coachStep(){if(!G||G.done)return null;if(G.jt==='tour')return tourStep();if(G.hookEnd)return{a:'',x:'',why:G.hookEnd.why,el:null};const U=G.U,rm=rightMethod(),W=G.ws,m=meas(),gg=gauges();
  const S=(a,x,why,el,q)=>{if(a==='cylv'){a='knob';x='C'}
   // v9.1: with X-Ray on, a tap on a line opens its card, so the clamp steps need it off
   if(XRAY&&a==='inst'&&(x==='cs'||x==='cl'))return{a:'',x:'',why:`Turn X-Ray off first. ${why}`,el:'xrt',q};
   // v8.21: the cylinder and the recovery machine come out of the truck when the student asks
-  if(a==='hoseY'&&(x==='cyl'||x==='rec')){const k=x==='cyl'?'C':'R',nm=k==='C'?'refrigerant cylinder (on its scale)':'recovery machine';if(!out(k))return G.placing===k?{a:'grass',x:k,why:`Tap the grass beside the outdoor unit where you want the ${nm}.`,el:null,q}:{a:'get',x:k,why:`${why} First get the ${nm} out: tap ${k==='C'?'Cylinder':'Recovery'}.`,el:'tg'+k,q}}
+  if(a==='hoseY'&&(x==='cyl'||x==='rec')){const k=x==='cyl'?'C':'R',nm=k==='C'?'refrigerant cylinder (on its scale)':'recovery machine';if(!out(k))return G.placing===k?{a:'grass',x:k,why:`Tap the grass beside the outdoor unit where you want the ${nm}.`,el:null,q}:{a:'get',x:k,why:`Get the ${nm} out: tap ${k==='C'?'Cylinder':'Recovery'}. The charging hose goes on it next.`,el:'tg'+k,q}}
   // v9: three hoses to pick from; any of them does the job
   if((a==='hoseY'||a==='hoseP')&&x!=='park'&&!G.hose.C)return{a:'hoseC',x:'Y',why:`${why} Tap Hose and pick one: yellow is the usual charging hose.`,el:'thY',q};
   // v8.19 (Debugging v8.18 A): with Purge hose picked the ball valve is not drawn, so say how to put the tool down first
@@ -2278,9 +2291,9 @@ function hint(){const c=coachStep();if(!c)return;const k=(c.a||'')+(c.x||'')+(c.
  G.hintDeep=Math.max(G.hintDeep||0,lvl);HINT=lvl>1?c:null;HINTT=performance.now();const tx=lvl===1?c.q:c.why,fr=(G.ice||0)>0.03&&!/[Ff]rost|iced|thaw/.test(tx)?`${iceWord(1)}: readings for the charge are not valid until it is thawed and its cause is found. `:'';// v8.10 (cycle 8 #4)
  say('Hint: '+fr+tx+(lvl===1?' (Hint again for the next step.)':''),'t');coachShow()}
 let CKEY='';
-function coachShow(){document.querySelectorAll('.coach').forEach(e=>e.classList.remove('coach'));const box=$('coach');if(!G||G.done){if(box)box.hidden=true;return}
+function coachShow(){if(TOURACT)return;document.querySelectorAll('.coach').forEach(e=>e.classList.remove('coach'));const box=$('coach');if(!G||G.done){if(box)box.hidden=true;return}
  let c=null;if(G.mode==='guided')c=coachStep();else if(HINT&&performance.now()-HINTT<9000)c=HINT;
- if(box){box.hidden=G.mode!=='guided'||!c;if(c&&G.mode==='guided'){const t=box.querySelector('span');if(t.textContent!==c.why)t.textContent=c.why}}
+ if(box){box.hidden=G.mode!=='guided'||!c;if(c&&G.mode==='guided'){const t=box.querySelector('span');if(t.textContent!==c.why)t.textContent=c.why;const o=box.querySelector('i'),ot=c.bad||(c.ok?'✔ '+c.ok:'');if(o.textContent!==ot)o.textContent=ot;o.className=c.bad?'bad':'';o.hidden=!ot}}
  if(!c)return;if(c.a){const n=document.querySelector(`#art .hit[data-a="${c.a}"][data-x="${c.x||''}"]`);if(n)n.classList.add('coach');const zk=c.a+(c.x||'');if(zk!==ZKEY){ZKEY=zk;zoomToHit(c.a,c.x)}}
  const k=(c.a||'')+(c.x||'')+(c.el||'')+c.why;
  if(c.el){const pk=/^(tPL|tPH|tYc|tYr|thY)$/.test(c.el),e=$(pk&&!HOSEP?'tho':c.el);// v9: the hose choices live behind the Hose tile
@@ -2288,9 +2301,13 @@ function coachShow(){document.querySelectorAll('.coach').forEach(e=>e.classList.
   if(drawerShut){const d=$('drw');if(d)d.classList.add('coach')}
   else if(k!==CKEY&&P.contains(e)){const pane=e.closest('[data-pane]');if(pane&&pane.hidden){const t=document.querySelector(`[data-tab="${pane.dataset.pane}"]`);if(t)t.click()}
    const h=$(c.el);if(h&&document.activeElement!==h)h.scrollIntoView({block:'nearest',behavior:'smooth'})}
-  else if(k!==CKEY){const T=e.closest('.tray');if(T&&T.scrollHeight>T.clientHeight+4&&getComputedStyle(T).overflowY==='auto'){// v9.45: on a phone the lit tile can sit under Finish job
-   const r=e.getBoundingClientRect(),t=T.getBoundingClientRect();if(r.bottom>t.bottom-52||r.top<t.top)T.scrollTop+=r.top-t.top-(t.height-r.height)/2}}}}
- CKEY=k}
+  else if(k!==CKEY)trayTo(e)}}
+ if(c.see&&k!==CKEY&&$(c.see))trayTo($(c.see));sayClear(c);CKEY=k}
+/* on a phone a tool can sit under the bottom button: bring it into view (v9.45) */
+function trayTo(e){const T=e.closest('.tray');if(!T||T.scrollHeight<=T.clientHeight+4||getComputedStyle(T).overflowY!=='auto'||e.id==='fin')return;const r=e.getBoundingClientRect(),t=T.getBoundingClientRect();if(r.bottom>t.bottom-46||r.top<t.top)T.scrollTop+=r.top-t.top-(t.height-r.height)/2}
+/* on a phone the message floats over the bench: move it to the top when it would sit on the part the coach is asking for (v9.47) */
+function sayClear(c){const s=$('say');if(!s||getComputedStyle(s).position!=='fixed')return;s.classList.remove('hi');const n=c.a?document.querySelector(`#art .hit[data-a="${c.a}"][data-x="${c.x||''}"]`):c.el&&$(c.el);if(!n||!s.classList.contains('fresh'))return;
+ const a=(n.querySelector('.cue')||n).getBoundingClientRect(),b=s.getBoundingClientRect();if(a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)s.classList.add('hi')}
 /* ---------- Check my math: which box is off, then how, then the numbers ---------- */
 let MKEY='',MLVL=0;
 function checkMath(){const W=G.ws,g=gauges(),m=meas(g),sc=W.m==='sc',o=$('mathout');G.mathChecks++;
@@ -2654,7 +2671,7 @@ const KSHORT=['new','newpart','newdouble','low','high'];
 /* a level that needs work starts a clear 1°F or more outside the range, so a reading at the edge can't pass for fine */
 const lvIn=()=>{const si=startIn(rightMethod());return!!(si&&si.ok)},lvOut=()=>{const si=startIn(rightMethod());return!!si&&!si.ok&&!inRange(si.v,1)};
 const LEVELS=[
- {id:1,t:'Bench tour',d:'Find each part of the bench and learn what it does. No clock.',jt:'tour'},
+ {id:1,t:'Bench tour',d:'Find the parts, start the unit, and see inside it with X-Ray.',jt:'tour'},
  {id:2,t:'Hook-up drill',d:'Gauges on, cylinder out and turned over, hose on, scale zeroed, hose purged. Graded the moment you open the hose to the running unit.',jt:'hook',want:D=>D.kind==='low'},
  {id:3,t:'Readings',d:'This unit may be fine. Take every reading, work out superheat or subcooling, and make the call.',want:D=>['newdone','leakfix','ok'].includes(D.kind),ok:lvIn},
  {id:4,t:'Carrier piston',d:'Charge it by superheat from the Carrier chart.',mk:'CAR',mt:'piston',want:D=>KSHORT.includes(D.kind),ok:lvOut},
@@ -2699,15 +2716,17 @@ function lvCard(L){const id=L.id,s=lvS(id),op=lvOpen(id),own=defOwn(id),bl=bestL
 function lvShow(){const p=prog(),fin=lvS(13)>0,nx=LEVELS.find(L=>lvS(L.id)<1&&lvOpen(L.id))||LV(12),own=defOwn(nx.id),live=G&&G.started&&!G.done&&G.jt!=='tour',rv=reviewPick(),ws=weakSpots(),tot=LEVELS.reduce((a,L)=>a+lvS(L.id),0);
  const sk=jodStreak(),jd=(LS.get('cb2hist')||[]).some(x=>x.jod===jodKey());
  $('lvbody').innerHTML=(live?`<div class="lvban"><div style="flex:1;min-width:200px"><b>Job in progress</b><div class="small">${esc(lvWhat())}, job time ${clock(G.t)}</div></div><button id="lvback">Keep working</button></div>`:'')+
-  (!tot&&!(LS.get('cb2hist')||[]).length?`<p class="lvwel">New here? Start with the Bench tour. It takes about 3 minutes and shows you every tool you'll use.</p>`:p.from==='path'&&!p.told?`<p class="lvwel">The path is now numbered levels with stars. Your passes on this device carried over, and the levels you had reached are open.</p>`:'')+
-  `<div class="lvtop"><button data-lv="${nx.id}" data-own="${own||nx.id===13?1:0}" id="lvgo">${fin&&nx.id===12?'Play':lvS(nx.id)||p.last===nx.id?'Keep going':'Continue'}: Level ${nx.id}, ${esc(nx.t)}${lvTwo(nx.id)?` (${own?'on my own':'with coach'})`:''}</button><span class="st">★ <span class="num">${tot} of ${LEVELS.length*3}</span></span></div>`+
+  (!tot&&!(LS.get('cb2hist')||[]).length?`<p class="lvwel">New here? Start with the Bench tour. You'll start a unit and see inside it in about 3 minutes.</p>`:p.from==='path'&&!p.told?`<p class="lvwel">The path is now numbered levels with stars. Your passes on this device carried over, and the levels you had reached are open.</p>`:'')+
+  `<div class="lvtop"><button data-lv="${nx.id}" data-own="${own||nx.id===13?1:0}" id="lvgo">${lvNew()?'Start':fin&&nx.id===12?'Play':lvS(nx.id)||p.last===nx.id?'Keep going':'Continue'}: Level ${nx.id}, ${esc(nx.t)}${lvTwo(nx.id)?` (${own?'on my own':'with coach'})`:''}</button><span class="st">★ <span class="num">${tot} of ${LEVELS.length*3}</span></span></div>`+
   (fin?`<p class="small" style="margin:4px 0"><b>Checkoff passed.</b> Keep it sharp with the Job of the day and a review job.</p>`:'')+
-  `<div class="lvday"><div style="flex:1;min-width:210px"><b>Job of the day</b> <span class="small">The same unit and weather for everyone today, in ${esc(modeName(jodMode()))} mode. ${jd?'Done today.':sk.n?'Play today to keep it going.':'Play on more days in a row to build a streak.'}${sk.n?` Streak: ${sk.n} day${sk.n===1?'':'s'}.`:''} Weekends don't break it.</span></div><button class="g" id="lvjod">Play today's job</button>${rv?`<button class="g" id="lvrev" title="A kind of job you have passed, the one you have worked least lately. It doesn't say which, and it doesn't change your stars.">Review job</button>`:''}</div>`+
+  (!jodOpen()?'':`<div class="lvday"><div style="flex:1;min-width:210px"><b>Job of the day</b> <span class="small">The same unit and weather for everyone today, in ${esc(modeName(jodMode()))} mode. ${jd?'Done today.':sk.n?'Play today to keep it going.':'Play on more days in a row to build a streak.'}${sk.n?` Streak: ${sk.n} day${sk.n===1?'':'s'}.`:''} Weekends don't break it.</span></div><button class="g" id="lvjod">Play today's job</button>${rv?`<button class="g" id="lvrev" title="A kind of job you have passed, the one you have worked least lately. It doesn't say which, and it doesn't change your stars.">Review job</button>`:''}</div>`)+
   (ws.length?`<div class="lvwork"><b>Your weak spots</b>${ws.map(w=>`<div class="row"><span class="small" style="flex:1;min-width:170px">${esc(w.h)}: ${w.c} of your last ${w.of} jobs</span><button class="g" data-lv="${w.x}" data-own="${defOwn(w.x)?1:0}">Practice it: Level ${w.x}</button></div>`).join('')}</div>`:'')+
   `<div class="lvgrid">${LEVELS.map(lvCard).join('')}</div><p class="small" style="margin:10px 0 0">1 star: every Critical item right. 2 stars: every item right. 3 stars: every item right with no coach, no hints, nothing vented and few charge moves. Kept on this device only. For a job you set up yourself, use Job setup.</p>`;
  if(p.from==='path'&&!p.told&&G){p.told=1;saveProg(p)}
  $('levels').hidden=false;const B=$('lvbody');B.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>guardNew(()=>lvGo(+b.dataset.lv,b.dataset.own==='1')));
- if($('lvback'))$('lvback').onclick=()=>$('levels').hidden=true;$('lvjod').onclick=()=>guardNew(jodGo);if($('lvrev'))$('lvrev').onclick=()=>guardNew(()=>{$('levels').hidden=true;lvStart(rv[0],true,{review:1})})}
+ if($('lvback'))$('lvback').onclick=()=>$('levels').hidden=true;if($('lvjod'))$('lvjod').onclick=()=>guardNew(jodGo);if($('lvrev'))$('lvrev').onclick=()=>guardNew(()=>{$('levels').hidden=true;lvStart(rv[0],true,{review:1})})}
+/* v9.47: someone brand new gets one way in. The daily job has no coach, so it waits until Level 3 is passed (or there is already a record). */
+const lvNew=()=>!(LS.get('cb2hist')||[]).length&&!LEVELS.some(L=>lvS(L.id)),jodOpen=()=>lvOpen(4)||(LS.get('cb2hist')||[]).length>0;
 const jodGo=()=>{$('levels').hidden=true;newJob({seed:jodSeed(jodKey()),sel:{mk:'R',mt:'R',cn:'R'},mode:jodMode(),jod:jodKey()})};
 function lvWhat(){if(!G)return'';return G.review?'Review job':G.level?`Level ${G.level}, ${LV(G.level).t} (${G.mode==='checkoff'?'Checkoff':G.mode==='guided'?'with coach':'on your own'})`:`${G.jod?'Job of the day':'Your own job'}, ${modeName(G.mode)}`}
 /* start a level. Not signed in to a class yet: ask first, at the start of each new level (Bryan), then go on either way */
@@ -2729,45 +2748,54 @@ function lvResult(){if(G.jt==='tour'){const m=G.tour.miss;return lvSave(1,m<=3?3
  if(!G.level)return;if(G.same){G.lres={s,pass:R.pass,same:1};return}// the same job again: its report already showed the answer
  if(G.level===12&&own){const p=prog();p.rdy=all?(p.rdy||0)+1:0;if(p.rdy>=2&&!p.rdyOK){p.rdyOK=1;G.rdyNew=1}saveProg(p)}
  lvSave(G.level,s,ok,live.length)}
-function lvSave(id,s,r,n){const p=prog();p.lv=p.lv||{};const o=p.lv[id]||{s:0},bt=!o.n||r/n>o.r/o.n,was=o.s;p.lv[id]={s:Math.max(o.s,s),t:s?o.t?Math.min(o.t,Math.round(G.t)):Math.round(G.t):o.t,r:bt?r:o.r,n:bt?n:o.n};saveProg(p);G.lres={s,pass:s>0,first:!was&&s>0,up:s>was};
+function lvSave(id,s,r,n){const p=prog(),T=id===1?(performance.now()-(G.rt0||0))/1000:G.t;p.lv=p.lv||{};const o=p.lv[id]||{s:0},bt=!o.n||r/n>o.r/o.n,was=o.s;p.lv[id]={s:Math.max(o.s,s),t:s?o.t?Math.min(o.t,Math.round(T)):Math.round(T):o.t,r:bt?r:o.r,n:bt?n:o.n};saveProg(p);G.lres={s,pass:s>0,first:!was&&s>0,up:s>was};
  if(id===13&&s&&!LS.get('cb2done')){LS.set('cb2done',new Date().toLocaleDateString());G.lres.done=1}}
 /* the banner on the report */
 function lvBanner(){if(!G.lres){return`<div class="lvban"><div style="flex:1;min-width:200px"><b>${G.review?`Review job: Level ${G.review}, ${esc(LV(G.review).t)}`:G.jod?'Job of the day':'Your own job'}</b><div class="small">${G.jod?`Streak: ${jodStreak().n} day${jodStreak().n===1?'':'s'}.`:'It doesn\'t change your stars.'}</div></div><button data-lvmap="1">Levels</button></div>`}
  const L=LV(G.level),r=G.lres,nx=LEVELS[G.level],to=nx&&lvOpen(nx.id)&&r.pass;
- return`<div class="lvban"><div style="flex:1;min-width:220px"><b>Level ${L.id}: ${esc(L.t)} ${r.pass?'passed':'not passed yet'}</b> <span class="st">${starTxt(r.s)}</span><div class="small">${r.same?'Same job again, for practice: its report already showed the answer, so it doesn\'t change your stars. Play the level again for a new unit.':r.done?'That finishes every level. Nice work.':G.rdyNew?'Twice in a row with every item right: Checkoff is open.':L.id===12&&!prog().rdyOK&&G.mode!=='guided'?goalLine(12):r.pass?(r.s<3?(G.mode==='guided'&&L.id>1?'Three stars takes a clean job on your own.':'Three stars takes every item right, no hints, nothing vented and few charge moves.'):'A perfect run.'):'Fix the items marked ✘ and try again.'}</div></div>${to?`<button data-lv="${nx.id}" data-own="${defOwn(nx.id)?1:0}">Next: Level ${nx.id}, ${esc(nx.t)}</button>`:''}<button class="${to?'g':''}" data-lv="${L.id}" data-own="${G.mode==='guided'?0:1}">Play Level ${L.id} again</button>${r.pass&&G.mode==='guided'&&L.id>1?`<button class="g" data-lv="${L.id}" data-own="1">Now on my own</button>`:''}<button class="g" data-lvmap="1">All levels</button></div>`}
+ return`<div class="lvban"><div style="flex:1;min-width:220px"><b>Level ${L.id}: ${esc(L.t)} ${r.pass?'passed':'not passed yet'}</b> <span class="st">${starTxt(r.s)}</span><div class="small">${r.same?'Same job again, for practice: its report already showed the answer, so it doesn\'t change your stars. Play the level again for a new unit.':r.done?'That finishes every level. Nice work.':G.rdyNew?'Twice in a row with every item right: Checkoff is open.':L.id===12&&!prog().rdyOK&&G.mode!=='guided'?goalLine(12):r.pass?(r.s<3?(G.mode==='guided'&&L.id>1?'Three stars takes a clean job on your own.':'Three stars takes every item right, no hints, nothing vented and few charge moves.'):L.id===1&&G.tour&&G.tour.miss?'Three stars: 3 misses or fewer.':'A perfect run.'):'Fix the items marked ✘ and try again.'}</div></div>${to?`<button data-lv="${nx.id}" data-own="${defOwn(nx.id)?1:0}">Next: Level ${nx.id}, ${esc(nx.t)}</button>`:''}<button class="${to?'g':''}" data-lv="${L.id}" data-own="${G.mode==='guided'?0:1}">Play Level ${L.id} again</button>${r.pass&&G.mode==='guided'&&L.id>1?`<button class="g" data-lv="${L.id}" data-own="1">Now on my own</button>`:''}<button class="g" data-lvmap="1">All levels</button></div>`}
 $('res').addEventListener('click',e=>{const b=e.target.closest('[data-lv],[data-lvmap]');if(!b)return;if(b.dataset.lvmap)lvShow();else lvGo(+b.dataset.lv,b.dataset.own==='1')});
 /* a short line of all the levels for the record and setup */
 const lvMini=()=>LEVELS.map(L=>`<span class="lad ${lvS(L.id)?'done':''}" title="${esc(L.t)}">${L.id} ${'★'.repeat(lvS(L.id))||(lvOpen(L.id)?'open':'🔒')}</span>`).join('');
 /* ---------- Level 1: bench tour ----------
-   k = what counts as finding it: 'action|spot' on the bench or '#id' of a button. pre sets the bench up for the step. */
+   k = what counts as finding it: 'action|spot' on the bench or '#id' of a button. s = its short name, for a wrong tap.
+   go = what the tap does, so the bench answers every tap (v9.47): the gauges go on, the unit starts, the probes read, X-Ray opens. */
 const TOUR=[
- {n:'the data plate on the outdoor unit',k:['tag|'],w:'Refrigerant, factory charge and the required subcooling on a TXV unit. Read it before you touch a gauge.'},
- {n:'the suction service valve\'s port (the bigger, insulated line)',k:['hoseB|'],w:'A Schrader port under a black plastic cap: a spring valve like a tire\'s. The low side gauge goes here, and charge goes in here as liquid, metered.'},
- {n:'the liquid service valve\'s port (the smaller line)',k:['hoseR|'],w:'Also a Schrader port. The high side gauge goes here, and it is where you recover liquid from an overcharged unit.'},
- {n:'the Low gauge button in the tray',k:['#tB'],w:'A stubby gauge on a flare tee for the suction port. No manifold, so very little refrigerant is trapped in hoses.'},
- {n:'the High gauge button in the tray',k:['#tR'],w:'The same for the liquid port. Red for the high side, blue for the low side.',pre:()=>{G.hose.B=true;G.hose.R=true}},
- {n:'the Hose button in the tray',k:['#tho'],w:'Red, blue or yellow: pick one, then pick where each end goes. One end has a ball valve, and that end goes on the unit.'},
- {n:'the hose ball valve (now on the suction tee)',k:['knob|L'],pre:()=>{G.hose.C='Y';G.hose.P='L';G.hose.Y='cyl'},w:'On or off only. Closed, it keeps the hose from venting when you move it, and lets the low gauge read true.'},
- {n:'the refrigerant cylinder valve',k:['knob|C'],w:'This is what meters the charge: closed, cracked or open. Crack it, so liquid flashes on its way in.'},
- {n:'the scale\'s ZERO button',k:['zero|'],w:'Zero it with the hose on and before you open anything. Then it reads exactly what goes in.'},
- {n:'the recovery machine\'s switch',k:['rpow|'],w:'Pulls refrigerant out of an overcharged unit into the recovery cylinder on its own scale, never past 80% full. Never vent it.'},
- {n:'the suction line, where a line temperature clamp goes',k:['inst|cs'],w:'Tap anywhere on the big insulated line and the clamp goes there. Suction line temperature minus saturation is superheat. Read it at the service valve for charging.'},
- {n:'the liquid line, where the other clamp goes',k:['inst|cl'],w:'The small bare line. Saturation minus liquid line temperature is subcooling.'},
- {n:'the OAT probe spot (air going into the outdoor coil)',k:['inst|od'],w:'OAT is outdoor air temperature. Every charging chart starts with it.'},
- {n:'the RAT probe spot (return air)',k:['inst|ps'],w:'RAT is return air temperature: dry bulb and wet bulb from a psychrometer. The wet bulb picks the superheat target on a piston unit.'},
- {n:'the SAT probe spot (supply air)',k:['inst|sp'],w:'SAT is supply air temperature. RAT minus SAT is the delta T, your airflow check.'},
- {n:'the thermostat',k:['tstat|'],w:'COOL starts the outdoor unit and the blower. Nothing you read means much until the unit has run its settle time.'},
- {n:'the Wait to settle button',k:['#settle'],w:'Skips ahead to the manufacturer\'s wait after a change. Job time still counts it.'},
- {n:'the X-Ray button on the bench',k:['#xrt'],w:'Shows the refrigerant inside the running system. Tap a pipe for its name and live numbers.'}];
-function tourGo(){G.tagSeen=true;G.place={C:PLDEF.C.slice(),R:PLDEF.R.slice()};$('tagd').hidden=true;HOSEP=false;XRAY=false;say('Bench tour: read the yellow box, find the part and tap it.','t');render()}
-function tourHit(key){if(!G||G.jt!=='tour'||G.done)return;const it=TOUR[G.tour.i];
- if(it.k.includes(key)){click();G.tour.i++;G.tour.wrong=0;const nx=TOUR[G.tour.i];say(`✔ Found ${it.n}. ${it.w}`,'g');G.tour.got=it;if(!nx){G.done=true;lvResult();showTour();render();return}if(nx.pre)nx.pre()}
- else{G.tour.miss++;G.tour.wrong++;say(`Not that one. Look for ${it.n}.${G.tour.wrong>=2?' It is lit up now.':''}`,'w')}render()}
-/* tray and X-Ray button taps during the tour never do their job: they are only answers. "Leave the tour" and the job panel still work. */
-document.addEventListener('click',e=>{if(!G||G.jt!=='tour'||G.done)return;const b=e.target.closest('#tray button,.bxbar button');if(!b||b.id==='fin'||b.id==='drw')return;e.stopPropagation();e.preventDefault();tourHit('#'+b.id)},true);
-const tourStep=()=>{const it=TOUR[G.tour.i];if(!it)return null;const c={why:`Find ${it.n} and tap it. (${G.tour.i+1} of ${TOUR.length})`};if(G.tour.wrong>=2){const k=it.k[0];if(k[0]==='#')c.el=k.slice(1);else{const [a,x]=k.split('|');c.a=a;c.x=x}}return c};
-const tourPanel=()=>`<h2 style="margin:0">Bench tour</h2><p class="small" style="margin:6px 0">${G.tour.i} of ${TOUR.length} found, ${G.tour.miss} miss${G.tour.miss===1?'':'es'}. 3 or fewer is 3 stars, 8 or fewer is 2.</p>${G.tour.got?`<p class="hint"><b>${esc(G.tour.got.n[0].toUpperCase()+G.tour.got.n.slice(1))}</b><br>${esc(G.tour.got.w)}</p>`:''}<ul class="chk">${TOUR.slice(0,G.tour.i).map(t=>`<li class="ok">✔ ${esc(t.n)}</li>`).join('')}</ul>`;
-function showTour(){const el=$('res');el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0;color:var(--ok)">Every part found</h2><button class="g" id="resx">Close</button></div>${lvBanner()}<p>${G.tour.miss} miss${G.tour.miss===1?'':'es'} on ${TOUR.length} parts.</p><h3>What you found</h3><ul class="items">${TOUR.map(t=>`<li class="ok"><b>${esc(t.n[0].toUpperCase()+t.n.slice(1))}</b><br><span class="small">${esc(t.w)}</span></li>`).join('')}</ul>`;el.hidden=false;$('resx').onclick=()=>{el.hidden=true;lvShow()};if(typeof lbAfter==='function')lbAfter()}
+ {n:'the data plate on the outdoor unit',s:'the data plate',k:['tag|'],w:'It gives the refrigerant, factory charge and required subcooling. Read it first.'},
+ {n:'the port on the bigger, insulated line',s:'the suction port',k:['hoseB|'],w:'That\'s the suction port. The low gauge goes here, and so does charge.'},
+ {n:'the port on the small bare line',s:'the liquid port',k:['hoseR|'],w:'That\'s the liquid port, for the high gauge and for taking charge out.'},
+ {n:'the Low gauge in the tools',s:'the Low gauge',k:['#tB'],w:'It sits right on the port, so very little refrigerant is lost.',go:()=>tourAct('hoseB')},
+ {n:'the High gauge in the tools',s:'the High gauge',k:['#tR'],w:'Red for the high side, blue for the low side.',go:()=>tourAct('hoseR')},
+ {n:'the thermostat, and start the unit',s:'the thermostat',k:['tstat|'],w:'It\'s running. Watch the needles: low side falls, high side climbs.',go:()=>tourAct('tstat')},
+ {n:'the big insulated line, to clamp a thermometer on it',s:'the suction line',k:['inst|cs'],w:'Suction line temperature minus saturation temperature is superheat.',go:()=>tourAct('inst','cs')},
+ {n:'the small bare line, for the other clamp',s:'the liquid line',k:['inst|cl'],w:'Saturation temperature minus liquid line temperature is subcooling.',go:()=>tourAct('inst','cl')},
+ {n:'the outdoor air probe spot (OAT)',s:'the outdoor air probe spot',k:['inst|od'],w:'Every charging chart starts with outdoor air temperature.',go:()=>tourAct('inst','od')},
+ {n:'the return air probe spot (RAT)',s:'the return air probe spot',k:['inst|ps'],w:'Dry bulb and wet bulb. Wet bulb picks the superheat target on a piston unit.',go:()=>tourAct('inst','ps')},
+ {n:'the supply air probe spot (SAT)',s:'the supply air probe spot',k:['inst|sp'],w:'Return minus supply is the delta T, your airflow check.',go:()=>tourAct('inst','sp')},
+ {n:'the Hose in the tools',s:'the Hose',k:['#tho'],w:'It runs from the cylinder to the unit. The end with a ball valve goes on the unit.',go:()=>{G.hose.C='Y';G.hose.P='L';G.hose.Y='cyl';click()}},
+ {n:'the hose\'s ball valve, on the suction tee',s:'the hose ball valve',k:['knob|L'],w:'On or off only. Keep it closed until you mean to move refrigerant.'},
+ {n:'the ZERO button on the scale',s:'the ZERO button',k:['zero|'],w:'Zero it with the hose on. Then it reads exactly what goes in.',go:()=>tourAct('zero')},
+ {n:'the valve on top of the refrigerant cylinder',s:'the cylinder valve',k:['knob|C'],w:'This one meters the charge. Cracked lets a little liquid through.',go:()=>{G.cyl.open=true;G.cyl.crk=true}},
+ {n:'the recovery machine\'s switch',s:'the recovery machine',k:['rpow|'],w:'It pulls extra charge into its own cylinder. Never vent it.',go:()=>{G.rec.on=true},pre:()=>{G.cyl.open=false}},
+ {n:'the Wait to settle button',s:'the Wait to settle button',k:['#settle'],w:'It skips to the end of the manufacturer\'s wait. Job time still counts it.',pre:()=>{G.rec.on=false},go:()=>{for(let i=0;i<600;i++)step(1)}},
+ {n:'the X-Ray button on the bench',s:'the X-Ray button',k:['#xrt'],w:'This is the refrigerant inside the running unit.',go:()=>{XRAY=true;LS.set('cb2xray',1)}}];
+/* a tour tap that does the real thing: the tour steps aside for one action */
+let TOURACT=false;
+function tourAct(a,x){TOURACT=true;const jt=G.jt;G.jt=null;try{act(a,x||'',1)}finally{G.jt=jt;TOURACT=false}}
+const tourFree=()=>!!G&&G.jt==='tour'&&!G.done&&G.tour.i>=TOUR.length;
+function tourGo(){G.tagSeen=true;G.place={C:PLDEF.C.slice(),R:PLDEF.R.slice()};$('tagd').hidden=true;HOSEP=false;XRAY=false;G.M=G.mcor;G.fault=null;G.rt0=performance.now();const s=$('say');s.textContent='';s.classList.remove('fresh');render()}
+function tourHit(key){if(!G||G.jt!=='tour'||G.done||tourFree())return;const it=TOUR[G.tour.i];G.tour.bad='';
+ if(it.k.includes(key)){click();G.tour.i++;G.tour.wrong=0;G.tour.got=it;if(it.go)it.go();const nx=TOUR[G.tour.i];if(nx&&nx.pre)nx.pre()}
+ else{G.tour.miss++;G.tour.wrong++;const t=TOUR.find(t=>t.k.includes(key));G.tour.bad=t?`That's ${t.s}.`:'Not that one.'}render()}
+/* the last step leaves the student in X-Ray for as long as they like. This ends the tour. */
+function tourEnd(){if(!G||G.done)return;XRAY=false;XPC=null;G.done=true;lvResult();showTour();render()}
+/* tray and X-Ray button taps during the tour are answers. "Leave the tour" and the job panel still work, and so does the X-Ray button once the tour is over.
+   While a finished hook-up plays out (hookEnd), the tray waits. */
+document.addEventListener('click',e=>{if(!G||G.done||G.jt!=='tour'&&!G.hookEnd)return;const b=e.target.closest('#tray button,.bxbar button');if(!b||b.id==='fin'&&!G.hookEnd||b.id==='drw')return;if(tourFree()&&b.closest('.bxbar'))return;e.stopPropagation();e.preventDefault();if(!G.hookEnd)tourHit('#'+b.id)},true);
+const tourStep=()=>{const T=G.tour,it=TOUR[T.i],got=T.bad?{bad:T.bad}:T.got?{ok:T.got.w}:{};if(!it)return{...got,why:'Tap any pipe to see what\'s in it. When you\'re done, tap See my stars.',el:'fin'};
+ const c={...got,why:`${T.bad?'Look for':'Tap'} ${it.n}. (${T.i+1} of ${TOUR.length})`};const k=it.k[0];if(k[0]==='#'){if(T.wrong>=2)c.el=k.slice(1);else c.see=k.slice(1)}else if(T.wrong>=2){const [a,x]=k.split('|');c.a=a;c.x=x}return c};
+const tourPanel=()=>`<h2 style="margin:0">Bench tour</h2><p class="small" style="margin:6px 0">${G.tour.i} of ${TOUR.length} found, ${G.tour.miss} miss${G.tour.miss===1?'':'es'}. 3 or fewer is 3 stars, 8 or fewer is 2.</p>${G.tour.got?`<p class="hint"><b>${esc(G.tour.got.s[0].toUpperCase()+G.tour.got.s.slice(1))}</b><br>${esc(G.tour.got.w)}</p>`:''}<ul class="chk">${TOUR.slice(0,G.tour.i).map(t=>`<li class="ok">✔ ${esc(t.s)}</li>`).join('')}</ul>`;
+function showTour(){const el=$('res');el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0;color:var(--ok)">Every part found</h2><button class="g" id="resx">Close</button></div>${lvBanner()}<p>${G.tour.miss} miss${G.tour.miss===1?'':'es'} on ${TOUR.length} parts.</p><h3>What you found</h3><ul class="items">${TOUR.map(t=>`<li class="ok"><b>${esc(t.s[0].toUpperCase()+t.s.slice(1))}</b><br><span class="small">${esc(t.w)}</span></li>`).join('')}</ul>`;el.hidden=false;$('resx').onclick=()=>{el.hidden=true;lvShow()};if(typeof lbAfter==='function')lbAfter()}
 /* ---------- Level 2: hook-up drill ---------- */
 function hookGo(){G.tagSeen=true;$('tagd').hidden=true;G.run=true;G.rt0=performance.now();for(const k of['Pl','Ph','Ts','Tl']){const s=ssAt(G.M),f=DYN[k[0]==='P'?'P':'T'].f;G.dy[k]=[s[k]*f,s[k]*(1-f)];G.dc[k]=s[k]}G.lw=1;G.runT=G.U.run[G.meter]*60+300;G.lastChg=-1e5;supplyAir();
  say('Hook-up drill: the unit is short of charge and running. Hook up to add liquid, then open the hose ball valve. That grades it.','t');render()}
@@ -2781,7 +2809,10 @@ function hookStep(S){const pg=G.pg||{};
  if(!G.cyl.open||!G.cyl.crk)return S('knob','C','Crack the cylinder valve: it does the metering.');
  return S('knob','L','Everything is ready. Open the hose ball valve: that is what gets graded.')}
 /* called when a hose ball valve opens (setKnob), or from Stop and score it */
-function hookDone(){if(!G||G.done||G.jt!=='hook')return;const H=G.hose,opened=H.P!=='park'&&G.kv[H.P]!=='closed',its=[],J=(h,ok,why,cat,hb)=>its.push({h,hb:hb||h,ok:!!ok,why,cat,src:'car',na:false});
+function hookEnd(){if(!G||G.done||G.jt!=='hook'||G.hookEnd)return;const g=G,good=G.hose.P==='L'&&yOnCyl()&&G.cyl.open&&G.cyl.inv;g.hookEnd={why:good?'Liquid is going in. Watch the scale count down and the low gauge climb.':'Valve open. Scoring your hook-up.',r:hookGrade()};
+ if(G.mode!=='guided')say(g.hookEnd.why,good?'g':'t');render();setTimeout(()=>{if(G===g)hookDone()},good?5000:1800)}
+function hookDone(){if(!G||G.done||G.jt!=='hook')return;hookFinish((G.hookEnd||{}).r||hookGrade())}
+function hookGrade(){const H=G.hose,opened=H.P!=='park'&&G.kv[H.P]!=='closed',its=[],J=(h,ok,why,cat,hb)=>its.push({h,hb:hb||h,ok:!!ok,why,cat,src:'car',na:false});
  const nt=opened?'':' You never opened the hose to the unit.';
  J('Hose on the suction tee, cylinder on the other end',opened&&H.P==='L'&&H.Y==='cyl',H.P==='H'?'The hose was on the liquid tee. A running high side sits well above cylinder pressure and pushes liquid back into the cylinder. Charge goes in on the suction side.':`Charge goes in at the suction service port, from the cylinder.${nt}`,'Critical','Hose hooked up to the wrong place');
  J('Hose purged before it was opened to the unit',opened&&!!(G.pg&&G.pg.Y),'Push the air out of the hose with cylinder pressure at its port end first, or that air goes into the system.','Critical','Hose air went into the system');
@@ -2791,7 +2822,8 @@ function hookDone(){if(!G||G.done||G.jt!=='hook')return;const H=G.hose,opened=H.
  J('Cylinder valve cracked, not wide open',G.cyl.open&&G.cyl.crk,'The cylinder valve does the metering. Cracked, the liquid flashes before it reaches the compressor.','Procedure','Liquid went in with the valve wide open');
  J('Scale zeroed with the hose on',G.zeroed&&Math.abs(G.zero-scaleRaw())<=2,'The hose weighs on the scale, so zero it after the hose is on and before anything opens.','Best practice','Scale not zeroed before refrigerant moved');
  if(A2L())J('Cylinder grounded',G.gnd,`${RN()} is mildly flammable: ground the cylinder before you open it.`,'Best practice','Cylinder not grounded');
- const pass=its.filter(i=>i.cat==='Critical').every(i=>i.ok),all=its.every(i=>i.ok),sec=Math.max(1,Math.round((performance.now()-(G.rt0||performance.now()))/1000));G.done=true;$('pmenu').hidden=true;HOSEP=false;
+ return{its,sec:Math.max(1,Math.round((performance.now()-(G.rt0||performance.now()))/1000))}}
+function hookFinish({its,sec}){const pass=its.filter(i=>i.cat==='Critical').every(i=>i.ok),all=its.every(i=>i.ok);G.done=true;$('pmenu').hidden=true;HOSEP=false;
  G.res={its,pass,tier:!pass?null:G.mode==='guided'?'Pass with help':all&&!G.hints?'Clean pass':'Pass',hook:1};
  const hist=LS.get('cb2hist')||[];hist.push({code:G.code,u:G.u,meter:G.meter,rm:'hook',mode:G.mode,pass:false,tier:null,lv:2,t:Math.round(G.t),at:Date.now(),miss:its.filter(i=>!i.ok).map(i=>i.hb),crit:its.filter(i=>!i.ok&&i.cat==='Critical').map(i=>i.hb)});LS.set('cb2hist',hist.slice(-400));LS.del('cb2job');
  lvResult();const p=prog(),prev=p.drill||0,nb=all&&(!prev||sec<prev);if(nb){p.drill=sec;saveProg(p)}G.res.drill={sec,prev,nb,all};showHook();render()}
@@ -2841,7 +2873,7 @@ $('jcin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 
 /* ---------- wiring ---------- */
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
-$('setb').onclick=showSetup;$('jodh').onclick=()=>guardNew(jodGo);$('lvb').onclick=lvShow;$('lvx').onclick=()=>{$('levels').hidden=true;if(G&&!G.tagSeen&&!G.done&&!G.jt)tagShow()};$('setx').onclick=()=>{$('setup').hidden=true};
+$('setb').onclick=showSetup;document.addEventListener('pointerdown',e=>{if(e.target.id==='say'&&getComputedStyle(e.target).position==='fixed')e.target.classList.remove('fresh')});$('jodh').onclick=()=>guardNew(jodGo);$('lvb').onclick=lvShow;$('lvx').onclick=()=>{if(lvNew()&&!(G&&G.started)){lvGo(1,false);return}$('levels').hidden=true;if(G&&!G.tagSeen&&!G.done&&!G.jt)tagShow()};$('setx').onclick=()=>{$('setup').hidden=true};
 const guardNew=fn=>{if(G&&G.started&&!G.done)ask('Start a new job? The job in progress will be lost.','Start new job',fn);else fn()};
 $('newb').onclick=()=>guardNew(()=>newJob());
 $('jcgo').onclick=()=>{const c=readCode($('jcin').value);if(!c&&/^\s*C1-/i.test($('jcin').value)){$('sterr').textContent='That code is from an older version of the game (v1 or v2), and those jobs have changed. Start a new job, or ask your instructor for a new code.';return}if(!c){$('sterr').textContent='That code doesn\'t look right. It should look like C3-1A2B3C4D-0000.';return}$('sterr').textContent='';c.entered=$('jcin').value.trim().toUpperCase();guardNew(()=>newJob(c))};
