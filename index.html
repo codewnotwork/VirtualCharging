@@ -1377,7 +1377,7 @@ function act(a,x,ok){if(!G||G.done)return;audio();if(G.jt==='tour'){if(a!=='zoom
  case'rpow':if(!yOnRec()&&!G.rec.on){logIt('Put the charging hose on the recovery machine inlet first.','w');break}G.rec.on=!G.rec.on;logIt(G.rec.on?`Recovery machine on. It pumps into the recovery cylinder on its own scale, now ${Math.round(rcPct())}% full. The limit is 80%.`:'Recovery machine off.');click();break;
  case'knob':openMenu(x);return;
  case'inst':{G.tapP=G.tapP||{};const ln=x==='cs'||x==='cl',s=ln?Math.max(22,PTAP?xNear(LINEP[x],PTAP.x,PTAP.y):CLAMP0):0,had=!!(G.tap&&G.tap[x])||G.tapP[x]!=null;
-  if(had&&(!ln||!PTAP||Math.abs(s-lineAt(x))<12)){if(G.tapP[x]==null)say('That probe is on and reads live.'+(ln?' Tap another spot on the line to move it.':''),'t');break}
+  if(had&&(!ln||Math.abs(s-lineAt(x))<12)){if(G.tapP[x]==null)say('That probe is on and reads live.'+(ln?' Tap another spot on the line to move it.':''),'t');break}
   if(ln){G.tapAt=G.tapAt||{};G.tapAt[x]=s;if(had&&G.tap)delete G.tap[x];G.inst[x]=false}G.tapP[x]=G.t;
   const far=ln&&lineFt(x,s)>2.5&&CONC()?` The pipe reads a little different along its length. The manufacturer's ${x==='cs'?'superheat':'subcooling'} steps read it at the service valve.`:'';
   logIt(ln?`Line temperature clamp ${had?'moved':'on the '+(x==='cs'?'suction':'liquid')+' line'}, ${lineWhere(x,s)}. It reads in a few seconds.${far}`:{od:'Probe in the air going into the outdoor coil (OAT).',ps:'Psychrometer in the return air (RAT).',sp:'Probe in the supply air above the indoor coil (SAT).'}[x]);click();break}
@@ -1493,6 +1493,7 @@ function lineDelta(k,s){if(!s||s<=CLAMP0)return 0;const P=LINEP[k],T0=V(k==='cs'
  return w*run+(1-w)*off}
 const lineAt=k=>G.tapAt&&G.tapAt[k]!=null?G.tapAt[k]:CLAMP0;
 const lineTemp=(k,s)=>V(k==='cs'?'Ts':'Tl')+lineDelta(k,s??lineAt(k));
+const clampFar=k=>!!G.inst[k]&&lineFt(k,lineAt(k))>2.5;
 function lineWhere(k,s){const ft=lineFt(k,s);return s<=CLAMP0+14?'at the service valve':`about ${ft<10?Math.max(1,Math.round(ft)):Math.round(ft)} ft from the service valve`+(xAt(LINEP[k],s/LINEP[k].L)[0]>WALLX?', in the basement':'')}
 /* ---------- drawing ---------- */
 const CU='#b87333';
@@ -2160,6 +2161,7 @@ function coachStep(){if(!G||G.done)return null;if(G.jt==='tour')return tourStep(
  const ins=[['cs',gdmLike(G.u)?'Tap the suction line at the outdoor unit to take its temperature. Goodman says 4 to 6 in. from the compressor. Superheat needs it.':'Tap the suction line at the suction service valve to take its temperature. Superheat needs it.'],['cl','Tap the liquid line at the service valve to take its temperature. Subcooling needs it.'],['od','Tap the air going into the outdoor coil to take its temperature. The chart and the charging range both use outdoor air.'],['ps','Tap the return air at the indoor unit for dry bulb and wet bulb. The superheat chart uses indoor wet bulb.']];
  if(G.diag)ins.push(['sp','Tap the supply air above the indoor coil to take its temperature. Return minus supply is the temperature split, your airflow check.']);
  for(const [k,t] of ins)if(!G.inst[k])return S('inst',k,t);
+ for(const k of['cs','cl'])if(clampFar(k))return S('inst',k,`Your ${k==='cs'?'suction':'liquid'} line clamp is ${lineWhere(k,lineAt(k))}, and the pipe reads a little ${k==='cs'?'colder':'different'} out there. Tap the line right at the service valve to move it.`);// v9.45: a job could end off target with every step followed
  if(G.hps&&!G.hps.call)return S('tstat','','The high-pressure switch tripped and the thermostat is now off. Set it back to COOL: the unit restarts on its own once the switch closes and the delay passes.');
  if((G.ice||0)>0.4)return S('','',`${(G.ice||0)>0.6?'The indoor coil is iced':'Heavy frost is on the indoor coil'}. Frost and ice block the air and make every reading wrong for charging: superheat falls even on an undercharged piston unit. Shut down and thaw it (Job panel), then find the cause before you touch the charge.`,'thaw');
  if(G.lps&&!G.lps.call)return S('tstat','','The low-pressure switch tripped and the thermostat is now off. Set it back to COOL: the unit restarts once suction recovers and the delay passes.');
@@ -2412,6 +2414,7 @@ else{okC=inRange(ss.SC,.5);why=`Target is ${U.scTxt}. Once settled, this unit ru
  if(G.fault&&!FX){okC=Math.abs(devOz)<=3;why=`${FTN[G.fault].A} was still pulling the readings off target at the end, so the chart could not judge this charge. You ended ${ozS(devOz)} from the right charge.`}
  else if(G.fault)why+=` You ${FTN[G.fault].didL} first, so the chart was valid.`;
  if(iceEnd>=0.04&&rm!=='wt')why+=` The coil had frost on it when you finished${G.meter==='piston'?`, which pulls superheat down: with the frost gone it runs ${r1(ss.SH)}°F`:''}. Judge the charge on a coil that is clear of frost.`;
+ {const k=G.meter==='piston'?'cs':'cl';if(!okC&&rm!=='wt'&&clampFar(k))why+=` Your ${k==='cs'?'suction':'liquid'} line clamp was ${lineWhere(k,lineAt(k))}. The pipe there doesn't read the same as at the valve, and that shifts your ${G.meter==='piston'?'superheat':'subcooling'}.`}
  its.push(I('Final charge on target',okC,why,U.src,'Critical'));its[0].whyCk='Once settled, this unit does not land where the manufacturer says it should. Check your method and target, read it again and adjust.';
  if(G.diag){const ft=G.fault||'none',FN={none:'nothing else wrong',air:'low indoor airflow',coil:'a dirty outdoor coil',rest:'a plugged filter drier',nc:'non-condensables in the system',bulb:'a TXV that lost its bulb charge',loose:'a loose, uninsulated TXV bulb'};
   // v8.11: say how each new fault is found
