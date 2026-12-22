@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Charging Bench Game v9.45</title>
+<title>Charging Bench Game v9.46</title>
 <meta name="claude:search" content="A refrigerant charging simulator for HVAC students. Put stubby gauges on an R-410A, R-454B or R-32 split air conditioner, tap the pipes and air for temperatures, read superheat or subcooling, and add or recover refrigerant to the manufacturer target. 13 levels with stars, a guided coach and a scored report. X-Ray shows liquid, mix and vapor moving inside the pipes and coils of an illustrated outdoor unit and furnace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <style>
@@ -330,7 +330,7 @@ body.fs .zbar .fsb{background:#1C2023;color:#fff;border-color:#1C2023}
 </head>
 <body>
 <header>
-<h1>Charging Bench<small id="vtag">v9.45</small></h1>
+<h1>Charging Bench<small id="vtag">v9.46</small></h1>
 <span id="sum"></span>
 <button id="tourb" class="g"><span class="wl">How to use</span><span class="sl">Help</span></button><button id="sgb" class="g"><span class="wl">Study guide</span><span class="sl">Guide</span></button>
 <button id="xrb" class="g" title="Cycle X-Ray: watch where the charge goes"><span class="wl">Cycle X-Ray</span><span class="sl">X-Ray</span></button><button id="jodh" class="g" title="Job of the day"><span class="wl">Job of the day</span><span class="sl">Today</span></button><button id="lvb">Levels</button><button id="setb" class="g"><span class="wl">Job setup</span><span class="sl">Setup</span></button><button id="lbb" class="g" title="Class leaderboard"><span class="wl">Class board</span><span class="sl">Board</span></button>
@@ -761,7 +761,7 @@ const G32={wb:[55,57,59,61,63,65,67,69,71],od:[60,65,70,75,80,85,90,95,100,105,1
    pressures and temperatures for any charge and weather. The game adds
    time (two time constants), hoses, manifold, cylinder, scale, recovery
    machine and instruments, and scores the outcome. */
-const VER='9.45',CODEV='C3';
+const VER='9.46',CODEV='C3';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let RNG=Math.random;const mulb=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -1023,7 +1023,7 @@ const RCY={tw:17,wc:26.2},rcSG=()=>MODEL.sat(REF,77).rl/62.24,rcLim=()=>.8*RCY.w
 function extras(D){const s=D.seed;G.fresh=D.kind==='new'&&D.story==='new'&&!G.jt&&hash01(s,1)<.75;G.sv=G.fresh?'closed':'open';G.serve=1100+Math.round(hash01(s,2)*18)*50;G.ign=Math.floor(hash01(s,3)*3);
  const lim=rcLim(),q=hash01(s,5);G.rcy={net:hash01(s,4)<.25?lim-(.15+.45*q):lim*(.05+.6*q),base:0,over:0,swaps:0}}
 /* a job saved by an older version has none of this: leave it out of that job */
-function restore945(r){if(r.sv==null){G.fresh=false;G.sv='open'}if(!r.caps)G.caps={B:!G.hose.B,R:!G.hose.R};if(!r.rcy&&G.tagSeen&&A2L())G.area={old:1};for(const k of['meas2','amin','aok'])if(G.ws[k]==null)G.ws[k]=''}
+function restore945(r){if(r.sv==null){G.fresh=false;G.sv='open'}if(!r.caps)G.caps={B:!G.hose.B,R:!G.hose.R};if(!r.rcy)G.rcy={net:rcLim()*.1,base:0,over:0,swaps:0};if(!r.rcy&&G.tagSeen&&A2L())G.area={old:1};for(const k of['meas2','amin','aok'])if(G.ws[k]==null)G.ws[k]=''}
 /* pounds in the recovery cylinder, and how full it is (100% = liquid full at 77°F; the limit is 80%) */
 const rcFill=()=>G.rcy.net+(G.rec.oz-G.rcy.base)/16,rcPct=()=>rcFill()/rcLim()*80;
 /* supply air leaving the indoor coil at the settled state (the probe reads it once the unit has run) */
@@ -1321,7 +1321,7 @@ function flash(t,c){const b=$('bw');if(!b)return;b.classList.remove('wfl');void 
 
 /* ---------- actions ---------- */
 /* v9.45: what the A2L area check turns up: [what you see, what is done about it] */
-const IGN=[['Nothing is burning or sparking nearby.','Keep it that way until the hose is off.'],['A neighbor is smoking at the fence line.','You ask them to keep well back while you work.'],['A gas grill is lit on the patio, a few feet away.','The customer shuts it off before you open anything.']];
+const IGN=[['Nothing is burning or sparking nearby.','Keep it that way until the hose is off.'],['A neighbor is smoking at the fence line.','You ask them to keep well back while you work.'],['A gas grill is lit on the patio, a few feet away.','The customer shuts it off for you.']];
 // v8.17: keep the last superheat and subcooling the student could read in step with a fresh tap or a gauge coming off
 // v8.18: a probe reads once it has been on the spot TAPS unit seconds
 function tapDone(){if(!G.tapP)return;for(const x of Object.keys(G.tapP)){if(G.t-G.tapP[x]<TAPS)continue;delete G.tapP[x];G.inst[x]=true;G.tap=G.tap||{};const r=G.tap[x]=tapRead(x);noteLast();
@@ -1364,11 +1364,13 @@ function act(a,x,ok){if(!G||G.done)return;audio();if(G.jt==='tour'){if(a!=='zoom
  case'gnd':if(!out('C')){logIt('Get the refrigerant cylinder out first.','w');break}G.gnd=!G.gnd;logIt(G.gnd?'Ground lead clamped from the cylinder to the outdoor unit\'s ground.':'Ground lead taken off the cylinder.');click();break;
  case'flip':if(!out('C')){logIt('Get the refrigerant cylinder out first.','w');break}if(G.hose.Y==='cyl'&&G.cyl.open){logIt('Close the cylinder valve before you turn the cylinder over.','w');break}G.cyl.inv=!G.cyl.inv;logIt(G.cyl.inv?'Cylinder turned upside down: the valve now draws liquid.':'Cylinder upright: the valve draws vapor.');click();break;
  case'zero':if(!out('C')){logIt('Get the refrigerant cylinder and its scale out first.','w');break}G.zero=scaleRaw();if(G.hose.Y==='cyl'&&G.added+G.backfeed===0)G.zeroed=true;logIt('Scale zeroed.');click();break;
- case'caps':if(G.hose.B||G.hose.R){logIt('Take the stubby gauges off first. The caps go on the bare ports.','w');break}if(G.caps.B&&G.caps.R){say('Both port caps are on.','t');break}
-  G.caps={B:true,R:true};logIt('Black plastic caps back on both service ports, finger-tight. They keep dirt out of the valve cores.');click();break;
+ case'caps':{const all=['B','R'],bare=all.filter(k=>!G.hose[k]&&!G.caps[k]&&(!x||k===x));// v9.46: one at a time from the bench; the tile caps every bare port
+  if(!bare.length){if(G.caps.B&&G.caps.R)say('Both port caps are on.','t');else logIt('Take the stubby gauge off first. The cap goes on the bare port.','w');break}
+  for(const k of bare)G.caps[k]=true;logIt(G.caps.B&&G.caps.R?'Black plastic caps back on both service ports, finger-tight. They keep dirt out of the valve cores.':`Black plastic cap back on the ${bare[0]==='B'?'suction':'liquid'} port, finger-tight.`);click();break}
  case'area':{if(!A2L()){say('The area check is for A2L refrigerants.','t');break}if(G.area&&!G.area.old){say(`Area already checked. ${IGN[G.ign][0]}`,'t');break}G.area={t:G.t};for(let i=0;i<60;i++)step(1);
   logIt(`Area check: you are outdoors in open air, so a leak would thin out instead of pooling. ${IGN[G.ign][0]} ${IGN[G.ign][1]}`,'g');click();break}
  case'sv':{if(!svShut()){say('Both service valves are open. Leave them that way.','t');break}if(kOpen('L')||kOpen('H')){logIt('Close the hose ball valve before you open the service valves.','w');break}
+  if(!ok){ask(`Open both service valves? ${r1(G.lineOz||0)} oz has gone into the line set so far. The factory charge goes out into the whole system, and you can't put it back.`,'Open valves',()=>act('sv','',1));return}
   G.preOz=G.lineOz||0;G.sv='open';G.ss=null;G.ssKey='';logIt('Service valves opened all the way with the hex key: liquid first, then suction. The factory charge is now out in the whole system. The unit is ready for its first start.');click();break}
  case'rcyl':{if(!out('R')){logIt('Get the recovery machine out first. Its cylinder and scale come with it.','w');break}
   const lim=rcLim(),g=RCY.tw+rcFill();if(G.rec.on||kOpen('L')&&yOnRec()||kOpen('H')&&yOnRec()){say(`Recovery cylinder: ${Math.round(rcPct())}% full. The limit is 80%. Turn the machine off and close the hose ball valve to swap it.`,'t');break}
@@ -2035,7 +2037,7 @@ function tray(){const tb=(id,lab,title)=>`<button class="g" id="${id}" title="${
  t+=tile('tB','lo','Low gauge',H.B,H.B?'Take the low stubby gauge off the suction port':'Put the low stubby gauge on the suction service port')+tile('tR','hi','High gauge',H.R,H.R?'Take the high stubby gauge off the liquid port':'Put the high stubby gauge on the liquid service port');
  t+=tile('tho','hose',H.C&&(H.P!=='park'||H.Y!=='park')?HNAME[H.C]:'Hose',HOSEP,'Hoses: pick red, blue or yellow, and where each end goes');
  t+=tile('tgC','cyl',G.placing==='C'?'Tap grass':out('C')?'Move cyl.':'Cylinder',G.placing==='C',out('C')?'Move the refrigerant cylinder and its scale':'Get the refrigerant cylinder. It sits on its scale. Then tap the grass where you want it')+tile('tgR','rec',G.placing==='R'?'Tap grass':out('R')?'Move rec.':'Recovery',G.placing==='R',out('R')?'Move the recovery machine':'Get the recovery machine. Then tap the grass where you want it');
- t+=tile('tcr','purge','Purge hose',G.tool==='crack','Purge hose: then press and hold the hose\'s port end')+tile('tfl',G.cyl.inv?'flipD':'flipU',G.cyl.inv?'Turn upright':'Turn over',false,G.cyl.inv?'Turn the cylinder upright (vapor)':'Turn the cylinder upside down (liquid)')+(A2L()&&out('C')?tile('tgG','gnd','Ground'+(G.gnd?' ✓':''),G.gnd,G.gnd?'Take the ground lead off':'Clamp a ground lead from the cylinder to the outdoor unit\'s ground lug before charging'):'')+(A2L()&&!G.jt?tile('tar','area','Area'+(G.area?' ✓':' check'),!!G.area,'Check the area: ventilation, and nothing burning nearby'):'')+(svShut()?tile('tsv','sv','Open valves',false,'Open both service valves with the hex key'):'')+(!G.jt&&!(G.caps.B&&G.caps.R)?tile('tcap','cap','Port caps',false,'Put the black plastic caps back on the service ports'):'')+'</span>';
+ t+=tile('tcr','purge','Purge hose',G.tool==='crack','Purge hose: then press and hold the hose\'s port end')+tile('tfl',G.cyl.inv?'flipD':'flipU',G.cyl.inv?'Turn upright':'Turn over',false,G.cyl.inv?'Turn the cylinder upright (vapor)':'Turn the cylinder upside down (liquid)')+(A2L()&&out('C')?tile('tgG','gnd','Ground'+(G.gnd?' ✓':''),G.gnd,G.gnd?'Take the ground lead off':'Clamp a ground lead from the cylinder to the outdoor unit\'s ground lug before charging'):'')+(A2L()&&!G.jt?tile('tar','area','Area'+(G.area?' ✓':' check'),!!G.area,'Check the area: ventilation, and nothing burning nearby'):'')+(svShut()?tile('tsv','sv','Open valves',false,'Open both service valves with the hex key'):'')+(!G.jt&&['B','R'].some(k=>!G.hose[k]&&!G.caps[k])?tile('tcap','cap','Port caps',false,'Put the black plastic caps back on the service ports'):'')+'</span>';
  if(H.P!=='park')t+=`<button class="chip on" data-hoff="P" style="color:${hoseInk()}" title="Take this end off">✕ ${H.P==='L'?'suction tee':'liquid tee'}</button>`;if(H.Y!=='park')t+=`<button class="chip on" data-hoff="Y" style="color:${hoseInk()}" title="Take this end off">✕ ${H.Y==='cyl'?'cylinder':'recovery'}</button>`;
  t+='<span class="sep"></span>';
  if(G.mode==='practice'||G.mode==='readings')t+=tb('hintb','Hint','Show the next step (counted on the report)');
@@ -2392,7 +2394,9 @@ document.querySelectorAll('.fsb').forEach(b=>b.onclick=()=>FSON?fsStop():fsGo())
 function ask(msg,yes,cb,no,inp){const ai=$('askin');ai.hidden=!inp;ai.value='';ai.placeholder=inp||'';if(inp)setTimeout(()=>ai.focus(),30);$('askt').textContent=msg;$('asky').textContent=yes;$('ask').hidden=false;$('asky').onclick=()=>{$('ask').hidden=true;cb()};$('askn').onclick=()=>{$('ask').hidden=true;if(no)no()}}
 function finishAsk(){if(!G||G.done)return;if(G.jt==='hook'){hookDone();return}ask('Finish the job and score it? Make sure your worksheet is filled in.','Finish job',finishScore)}
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
-function parseLbOz(t){t=String(t||'').toLowerCase();const m=t.match(/(\d+(?:\.\d+)?)\s*lb(?:s)?\s*(\d+(?:\.\d+)?)?\s*(?:oz)?/);if(m)return parseFloat(m[1])+(m[2]?parseFloat(m[2])/16:0);const o=t.match(/^(\d+(?:\.\d+)?)\s*oz$/);if(o)return parseFloat(o[1])/16;const n=num(t);return n}
+/* v9.46: any common way to write it: 5 lb 4 oz, 5 lb. 4 oz., 5 pounds 4 ounces, 5#4oz, 5-4, 5 4, 5.25, or 84 oz. No unit here holds 20 lb, so a bare 84 is ounces. */
+function parseLbOz(t){t=String(t||'').toLowerCase().trim();const N='(\\d+(?:\\.\\d+)?)',f=parseFloat;let m=t.match(new RegExp(N+'\\s*(?:lbs?|pounds?|#)\\.?(?:\\s*(?:,|and|&|\\+|-)?\\s*'+N+')?'));if(m)return f(m[1])+(m[2]?f(m[2])/16:0);
+ m=t.match(new RegExp('^'+N+'\\s*(?:oz|ounces?)\\.?$'));if(m)return f(m[1])/16;m=t.match(new RegExp('^'+N+'\\s*(?:-|\\s)\\s*'+N+'\\s*(?:oz\\.?|ounces?)?$'));if(m)return f(m[1])+f(m[2])/16;const n=num(t);return n!=null&&n>=20?n/16:n}
 const CKWHY={'Minimum room area':'Your minimum room area doesn\'t match the table for the total charge, or the comparison is wrong.','Right method':'The method you picked doesn\'t fit this unit and today\'s weather. Check the metering device and Chart and rules.','Target written':'Your target doesn\'t match the manufacturer\'s chart or plate for today.','Outdoor air and return':'Your outdoor air or return wet bulb doesn\'t match the instruments.','Measured value':'Your measured value doesn\'t match the instruments at the end.','Net charge change':'Your net change doesn\'t match what went in and came out.','Total charge for the unit label':'Your total charge for the label doesn\'t match the factory charge plus the line set charge.'};
 const FAILH=[['Found what else','Missed what else was wrong'],['Saturation temperature','Saturation temperature wrong or missing'],['Final charge on target','Final charge off target'],['Right method','Wrong method for this unit and today\'s weather'],['No refrigerant vented','Refrigerant vented by mistakes'],['High side never','Hose opened between the liquid tee and the charging cylinder'],
  ['R-410A added as liquid','R-410A went in as vapor'],['R-454B added as liquid','R-454B went in as vapor'],['R-32 added as liquid','R-32 went in as vapor'],['Liquid metered in','Liquid went in with the valve wide open'],['Let it settle','Final reading taken before the unit settled'],['Coil clear of frost','Final reading taken with frost on the coil'],['Hose purged','Hose air went into the system'],
