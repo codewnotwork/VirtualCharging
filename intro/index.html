@@ -17,7 +17,7 @@ body{margin:0;background:#1C2023;color:#eef1f2;font:17px/1.4 Barlow,system-ui,sa
 .mb6{animation:mb6 .5s linear infinite}@keyframes mb6{to{stroke-dashoffset:-6}}.mb10{animation:mb10 .8s linear infinite}@keyframes mb10{to{stroke-dashoffset:-10}}.mb15{animation:mb15 1.2s linear infinite}@keyframes mb15{to{stroke-dashoffset:-15}}
 /* the page behind the intro in these two demos */
 #demo{max-width:640px;margin:0 auto;padding:48px 20px;display:grid;gap:14px;justify-items:start}#demo h1{margin:0;font-size:30px;color:#f2c230}#demo p{margin:0}
-#demo button{font:700 17px/1.1 Barlow,system-ui,sans-serif;min-height:46px;border:0;border-radius:8px;padding:8px 18px;background:#0076B6;color:#fff;cursor:pointer}#demo button.g{background:none;border:1px solid #8a949a;color:#eef1f2}
+#demo button{font:700 17px/1.1 Barlow,system-ui,sans-serif;min-height:46px;border:0;border-radius:8px;padding:8px 18px;background:#0076B6;color:#fff;cursor:pointer}#demo button.g{background:none;border:1px solid #8a949a;color:#eef1f2}.fsx:not([hidden]){display:flex;align-items:center;justify-content:center;gap:9px}.fsx svg{width:18px;height:18px;flex:none}
 /* v9.48: the cycle intro, a full-page ride over the game */
 body.ride{overflow:hidden}html:has(body.ride){overflow:hidden;scrollbar-gutter:auto}
 body.ride>*:not(#ride):not(script){display:none!important}
@@ -31,6 +31,12 @@ body.ride>*:not(#ride):not(script){display:none!important}
 #rtsvg{flex:1;width:100%;min-height:0;display:block}
 #rtherm .pr{padding:7px 8px 9px;border-top:1px solid #3a444c;font-size:14px;line-height:1.15;color:#c3c9cd}#rtherm .pr b{display:block;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
 #rtop{position:absolute;left:8px;top:8px;display:flex;gap:8px;z-index:2}
+/* full screen shows its icon only until the window has room for the words */
+@media(max-width:820px),(max-height:560px){#ride .fsx{width:44px;padding:0}#ride .fsx span{display:none}}
+/* upright phone: a tighter row, so all four buttons fit beside the thermometer and stay off the labels on the scroll. The narrowest phones have no room: there the button is on the start page only */
+@media(max-width:480px) and (orientation:portrait){#rtop{left:6px;gap:4px}#ride #rskip{padding:8px}}
+@media(max-width:374px) and (orientation:portrait){#ride #rtop .ic,#ride #rtop .fsx{width:38px}}
+@media(max-width:350px) and (orientation:portrait){#ride #rtop .fsx{display:none}}
 #ride button{font:700 16px/1.1 Barlow,system-ui,sans-serif;min-height:44px;border-radius:8px;border:0;padding:8px 16px;cursor:pointer;background:#0076B6;color:#fff}
 #ride button.g{background:#1C2023;color:#eef1f2;border:1px solid #8a949a}
 #ride button:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
@@ -116,7 +122,7 @@ body.ride>*:not(#ride):not(script){display:none!important}
 <body>
 <div id="ride" hidden tabindex="-1" role="application" aria-label="Refrigerant cycle intro">
 <div id="rstage"><svg id="rsvg" role="img" aria-label="A house with an outdoor unit and a furnace with a cooling coil, seen normally and then through X-Ray with the refrigerant moving"></svg><canvas id="rdimc" aria-hidden="true"></canvas><canvas id="rlitc" aria-hidden="true"></canvas><canvas id="rspk" aria-hidden="true"></canvas><canvas id="rwarm" aria-hidden="true"></canvas><canvas id="rscrl" aria-hidden="true"></canvas><svg id="rsvg2" aria-hidden="true"></svg>
-<div id="rtop"><button type="button" class="g" id="rskip">Skip</button><button type="button" class="g ic" id="rsnd"></button><button type="button" class="g ic" id="rpause"></button></div>
+<div id="rtop"><button type="button" class="g" id="rskip">Skip</button><button type="button" class="g ic" id="rsnd"></button><button type="button" class="g ic" id="rpause"></button><button type="button" class="g fsx" hidden></button></div>
 <button type="button" id="rpop"></button>
 <div id="rtherm" aria-hidden="true"><div class="rs" id="rst"></div><svg id="rtsvg"></svg><div class="pr">Pressure<b id="rpn"></b></div><div id="rsum"></div></div>
 <div id="rpay" aria-hidden="true"><div><strong style="color:#c9f1ff">Superheat</strong><p id="rl1"></p><svg id="rp1"></svg></div><div><strong style="color:#ff9a8a">Subcooling</strong><p id="rl2"></p><svg id="rp2"></svg></div></div></div>
@@ -608,8 +614,17 @@ function close(){if(!RIDEON)return;RIDEON=RIDERUN=wasRun=false;el('rsvg').classL
 window.__RIDE={open,close,get sel(){return sel&&[sel.o+th,sel.fam]},get pc(){return pc},near:()=>near2,view:()=>view,leave(v){leaving=!!v;lt=v},/* do any specks touch a wall? used by the checks */vanes(n){let hit=0,tot=0;const x=el('rscrl')._x;for(let i=0;i<n;i++){const th=-PI2*i/n,sx=SRO*Math.cos(th),sy=SRO*Math.sin(th),b0=((th-Math.PI/2)%PI2+PI2)%PI2;x.setTransform(1,0,0,1,0,0);for(let k=-1;k<5;k++)for(const fam of[0,1])for(const[f,y]of SPK){const c0=b0+PI2*k,p=c0+PI2*f;if(p<SI||p>SM)continue;const q=place(p,c0,y,fam,sx,sy);tot++;for(let a=0;a<8;a++){const X=q[0]+SR*Math.cos(a*.785),Y=q[1]+SR*Math.sin(a*.785);if(x.isPointInPath(wall2,X,Y)||x.isPointInPath(wall2,sx-X,sy-Y)){hit++;break}}}}return[hit,tot]},spd:()=>[spi,spin],N,ST,go,end,RIDE,setPull,get cur(){return cur},hold(i,t,p){held=true;go(i);if(p){deep=p>=PULLS;pull=0;setPull(p)}clk=t;cc=t+3;frame(performance.now())},free(){held=false;go(cur);requestAnimationFrame(frame)}};
 return{open,close}}
 </script>
-<div id="demo"><h1>The refrigeration cycle in X-Ray</h1><p>Follow the refrigerant through an air conditioner, one stop at a time.</p><button type="button" id="play">Start</button><button type="button" class="g" id="tease">Play the 10 second teaser</button></div>
+<div id="demo"><h1>The refrigeration cycle in X-Ray</h1><p>Follow the refrigerant through an air conditioner, one stop at a time.</p><button type="button" id="play">Start</button><button type="button" class="g" id="tease">Play the 10 second teaser</button><button type="button" class="g fsx" hidden></button></div>
 <svg id="bench" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
-<script>document.querySelector('#bench defs').innerHTML=BENCH.defs;addEventListener('DOMContentLoaded',()=>{$('play').onclick=()=>rideOpen();$('tease').onclick=()=>rideOpen({tease:true});})</script>
+<script>document.querySelector('#bench defs').innerHTML=BENCH.defs;addEventListener('DOMContentLoaded',()=>{$('play').onclick=()=>rideOpen();$('tease').onclick=()=>rideOpen({tease:true});});
+/* ---------- full screen ----------
+   The buttons show only where the browser says a page may fill the screen (iPhone Safari says no). The same button leaves again,
+   and so do the browser's own ways out: Back on Android, Esc on a computer. */
+(()=>{const d=document,e=d.documentElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,xq=d.exitFullscreen||d.webkitExitFullscreen,B=[...d.querySelectorAll('.fsx')];
+if(!rq||!xq||!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return;
+const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),
+paint=()=>{const f=on(),t=f?'Exit full screen':'Full screen';for(const b of B){b.hidden=false;b.title=t;b.setAttribute('aria-label',t);b.innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${f?'M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17':'M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5'}" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>${t}</span>`}},
+tap=async()=>{try{await(on()?xq.call(d):rq.call(e,{navigationUI:'hide'}))}catch(x){}paint()};
+for(const b of B)b.onclick=tap;for(const v of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(v,paint);paint()})();</script>
 </body>
 </html>
